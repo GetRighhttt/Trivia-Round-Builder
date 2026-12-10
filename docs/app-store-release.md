@@ -18,7 +18,7 @@ Release source is commit `1eea10a` on `master`. The signed App Store IPA exporte
 - Keep the build 2 screenshots in the version draft. The new sets replace the build 1 screenshots. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
 - The published App Privacy label reads **Data Not Collected**. The support and privacy policy links in App Store Connect resolve to the renamed public repository. [App Privacy](https://appstoreconnect.apple.com/apps/6843516404/distribution/privacy)
 - The lavender header is saved in the draft. The deck and checkmark are fully visible in Apple's iPhone and iPad previews. [Header PNG](../Screenshots/AppStore/1.0-2/trivia-product-page-header.png)
-- The previous reply to Apple under Guideline 2.1 showed build 1. For build 2, capture a new uninterrupted walkthrough that starts at launch and ends on the scorecard. Save the recording under **App Review Information → Attachment** and include the device, OS, and build in **Notes**.
+- The previous reply to Apple under Guideline 2.1 showed build 1. The new build 2 walkthrough is saved under **App Review Information → Attachment**, and the **Notes** identify the build, device, and OS.
 - The existing release draft uses automatic release after approval. Verify the draft and attached recording before adding the version for review. [Apple submission steps](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/)
 
 ## Build 2 QA
@@ -31,7 +31,7 @@ Release source is commit `1eea10a` on `master`. The signed App Store IPA exporte
 | Current listing screenshots | Captured and inspected five screens per device. [iPhone](../Screenshots/AppStore/1.0-2/iPhone-17-Pro) · [iPad](../Screenshots/AppStore/1.0-2/iPad-Pro-13-inch) |
 | Still to check | VoiceOver, Reduce Motion, iPad narrow windows, and recovery for unavailable settings or a network failure. |
 
-App Review asked for a fresh screen recording from launch on a physical device running the latest OS. The available iPhone is on a prerelease build, and CoreDevice screen recording is unavailable on that device. The current public iOS release when QA ran was 27.2.1. [Apple software releases](https://support.apple.com/en-us/100100)
+The new `Trivia-Round-Builder-App-Review-1.0-2.mp4` walkthrough was captured from build 2 on the physical iPhone 17 Pro after it updated to iOS 27.3 RC (24C65). The 49-second clip starts as the app opens and shows the practice question, builder, live three-question round, answer feedback, and scorecard. The original recording was trimmed and muted to exclude the test-runner prompt and footage outside the walkthrough. Apple lists iOS 27.2.1 as the latest public release at capture time. [Apple software releases](https://support.apple.com/en-us/100100) · [iOS 27.3 RC](https://developer.apple.com/news/releases/release-20261207g/)
 
 ## Store description draft
 
