@@ -31,7 +31,7 @@ Release source is commit `1eea10a` on `master`. The signed App Store IPA exporte
 | Current listing screenshots | Captured and inspected five screens per device. [iPhone](../Screenshots/AppStore/1.0-2/iPhone-17-Pro) · [iPad](../Screenshots/AppStore/1.0-2/iPad-Pro-13-inch) |
 | Still to check | VoiceOver, Reduce Motion, iPad narrow windows, and recovery for unavailable settings or a network failure. |
 
-The new `Trivia-Round-Builder-App-Review-1.0-2.mp4` walkthrough was captured from build 2 on the physical iPhone 17 Pro after it updated to iOS 27.3 RC (24C65). The 49-second clip starts as the app opens and shows the practice question, builder, live three-question round, answer feedback, and scorecard. The original recording was trimmed and muted to exclude the test-runner prompt and footage outside the walkthrough. Apple lists iOS 27.2.1 as the latest public release at capture time. [Apple software releases](https://support.apple.com/en-us/100100) · [iOS 27.3 RC](https://developer.apple.com/news/releases/release-20261207g/)
+The attached `Trivia-Round-Builder-App-Review-iPhone-iPad-1.0-2.mp4` shows build 2 on both device sizes. The first 49 seconds show a physical iPhone 17 Pro running iOS 27.3 RC (24C65). At 0:49, the 13-inch iPad Pro (M5) simulator walkthrough begins on iPadOS 26.5. Both clips show launch, the practice question, round setup, live answer feedback, and the scorecard. Apple listed iOS 27.2.1 as the latest public release at capture time. [Apple software releases](https://support.apple.com/en-us/100100) · [iOS 27.3 RC](https://developer.apple.com/news/releases/release-20261207g/)
 
 ## Store description draft
 
