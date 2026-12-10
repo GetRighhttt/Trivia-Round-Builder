@@ -2,7 +2,7 @@
 
 ## iOS 1.0 (2)
 
-Trivia Round Builder uses bundle ID `GetRight.Trivia.StefanBayne` and SKU `trivia-ios`. App Store Connect processed build 2 on December 9, 2026. Build 2 is attached to version 1.0, with five current iPhone screenshots, five current iPad screenshots, updated listing copy, and updated review notes. The version remains **Developer Rejected** from the removed build 1 submission. [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843516404/distribution/ios/version/inflight)
+Trivia Round Builder uses bundle ID `GetRight.Trivia.StefanBayne` and SKU `trivia-ios`. App Store Connect processed build 2 on December 9, 2026. Build 2 is attached to version 1.0, with five current iPhone screenshots, five current iPad screenshots, updated listing copy, and updated review notes. The draft is **Prepare for Submission**. The build 1 submission was removed. [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843516404/distribution/ios/version/inflight)
 
 Release source is commit `1eea10a` on `master`. The signed App Store IPA exported with Xcode 27.2 and the iOS 27.2 SDK. Its bundle includes `PrivacyInfo.xcprivacy` and targets iPhone and iPad. The legacy cartoon artwork was removed.
 
@@ -16,7 +16,8 @@ Release source is commit `1eea10a` on `master`. The signed App Store IPA exporte
 - Archive version 1.0 (2) from the release source commit. Check distribution signing, export compliance, `PrivacyInfo.xcprivacy`, and removal of the legacy `TandJ` artwork.
 - Run a live round and check the optional practice question, answer feedback, scorecard, and replay on the physical iPhone. Verify iPad layout, large text, VoiceOver, Reduce Motion, and recovery for unavailable settings or a slow connection.
 - Keep the build 2 screenshots in the version draft. The new sets replace the build 1 screenshots. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
-- Verify the App Privacy answers against the selected build before submission. [App Store Connect](https://appstoreconnect.apple.com/apps/6843516404/distribution/ios/version/inflight)
+- The published App Privacy label reads **Data Not Collected**. The support and privacy policy links in App Store Connect resolve to the renamed public repository. [App Privacy](https://appstoreconnect.apple.com/apps/6843516404/distribution/privacy)
+- The lavender header is saved in the draft. The deck and checkmark are fully visible in Apple's iPhone and iPad previews. [Header PNG](../Screenshots/AppStore/1.0-2/trivia-product-page-header.png)
 - The previous reply to Apple under Guideline 2.1 showed build 1. For build 2, capture a new uninterrupted walkthrough that starts at launch and ends on the scorecard. Save the recording under **App Review Information → Attachment** and include the device, OS, and build in **Notes**.
 - The existing release draft uses automatic release after approval. Verify the draft and attached recording before adding the version for review. [Apple submission steps](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/)
 
@@ -26,9 +27,9 @@ Release source is commit `1eea10a` on `master`. The signed App Store IPA exporte
 | --- | --- |
 | Swift core tests | 22 passed |
 | Physical iPhone 17 Pro | iOS 27.3 beta 3 (24C5058a). Installed and launched build 2. Passed practice, a live three-question round, answer feedback, scorecard, and editing the completed round. |
-| 13-inch iPad Pro (M5) simulator | iPadOS 26.5. Passed the same flow in portrait. |
+| 13-inch iPad Pro (M5) simulator | iPadOS 26.5. Passed the same flow in portrait. At the largest Dynamic Type size in landscape, the builder scrolled to the length presets and updated the summary after selecting 20 questions. |
 | Current listing screenshots | Captured and inspected five screens per device. [iPhone](../Screenshots/AppStore/1.0-2/iPhone-17-Pro) · [iPad](../Screenshots/AppStore/1.0-2/iPad-Pro-13-inch) |
-| Still to check | VoiceOver, Reduce Motion, large text, iPad landscape and narrow windows, and recovery for unavailable settings or a network failure. |
+| Still to check | VoiceOver, Reduce Motion, iPad narrow windows, and recovery for unavailable settings or a network failure. |
 
 App Review asked for a fresh screen recording from launch on a physical device running the latest OS. The available iPhone is on a prerelease build, and CoreDevice screen recording is unavailable on that device. The current public iOS release when QA ran was 27.2.1. [Apple software releases](https://support.apple.com/en-us/100100)
 
