@@ -1,25 +1,27 @@
-# Trivia
+# Trivia Round Builder
 
 ![Trivia artwork with purple answer tiles and a lime checkmark](docs/readme-header.jpg)
 
-<img src="Trivia/Assets.xcassets/AppIcon.appiconset/TriviaIcon.png" alt="Trivia app icon with a checked lime answer on a purple background" width="96" height="96">
+Got time for a quick quiz? Tap **Quick Play** for 10 questions across mixed topics, or choose **Build a round** to pick your topic, difficulty, format, and length.
 
-A SwiftUI trivia game for iPhone and iPad. Tap the **Quick Play** card for 10 questions across mixed topics, or choose **Build a round** to set the topic, difficulty, format, and length. Questions come from Open Trivia DB.
+Trivia Round Builder is a SwiftUI game for iPhone and iPad. It started as a cartoon trivia game I built in 2022 as one of my first iOS projects. The current app pulls live questions from Open Trivia DB.
 
-I built the original cartoon trivia game in 2022 as one of my first iOS projects. The current version uses the same one-question-at-a-time format and adds a round builder.
+## Screenshots
+
+### iPhone
+
+<img src="Screenshots/AppStore/1.0-2/iPhone-17-Pro/00-home.png" alt="Home screen with a Quick Play card and a Build a round action" width="210"> <img src="Screenshots/AppStore/1.0-2/iPhone-17-Pro/01-builder.png" alt="Round builder with topic, difficulty, format, and length controls" width="210"> <img src="Screenshots/AppStore/1.0-2/iPhone-17-Pro/03-answer-feedback.png" alt="A music question showing the selected answer and the correct answer" width="210">
+
+### iPad
+
+<img src="Screenshots/AppStore/1.0-2/iPad-Pro-13-inch/02-question.png" alt="Trivia question on iPad with four answers and round progress" width="310"> <img src="Screenshots/AppStore/1.0-2/iPad-Pro-13-inch/04-results.png" alt="iPad scorecard with Play again and Edit round actions" width="310">
 
 ## Play a round
 
-- **Quick Play** starts 10 medium-difficulty questions with mixed formats. The Help menu includes an optional practice question.
+- **Quick Play** uses medium difficulty and can include multiple choice and true-or-false questions. The Help menu includes an optional offline practice question.
 - **Build a round** lets you search topics, choose a difficulty and format, and enter 1 to 50 questions. Use the 5, 10, or 20 presets for a quick setup. The builder keeps your selections as you move between screens.
 - Each question accepts one answer. The game shows and announces the correct choice, then waits for you to tap **Next question**.
 - On the scorecard, tap **Play again** to request the same settings or **Edit round** to change them. If a replay fails, **Back to results** returns to your scorecard.
-
-## Earlier screenshots
-
-Earlier interface showing round setup at the default and largest accessibility text sizes, followed by answer feedback in a sample round.
-
-<img src="Screenshots/setup-dark.png" alt="Trivia setup with the editable round length and presets in a row" width="240"> <img src="Screenshots/setup-accessibility.png" alt="Trivia setup at the largest accessibility text size, with round length presets stacked vertically" width="240"> <img src="Screenshots/answer-feedback.png" alt="A selected wrong answer marked with an X and the correct answer marked with a check" width="240">
 
 ## Run the app
 
