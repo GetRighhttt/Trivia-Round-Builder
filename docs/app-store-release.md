@@ -1,0 +1,51 @@
+# App Store release checklist
+
+## iOS 1.0 (2)
+
+Trivia Round Builder uses bundle ID `GetRight.Trivia.StefanBayne` and SKU `trivia-ios`. App Store Connect processed build 2 on December 9, 2026. Build 2 is attached to version 1.0, with five current iPhone screenshots, five current iPad screenshots, updated listing copy, and updated review notes. The version remains **Developer Rejected** from the removed build 1 submission. [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843516404/distribution/ios/version/inflight)
+
+Release source is commit `1eea10a` on `master`. The signed App Store IPA exported with Xcode 27.2 and the iOS 27.2 SDK. Its bundle includes `PrivacyInfo.xcprivacy` and targets iPhone and iPad. The legacy cartoon artwork was removed.
+
+- Start Quick Play from the home card or build a round by topic, difficulty, format, and length.
+- See the correct answer after each question and the score at the end. Replay with the same settings or edit the round.
+- Find the optional practice question under **Help → How to play**.
+- If Open Trivia DB limits requests, the retry screen shows when to try again.
+
+## Build and review checks
+
+- Archive version 1.0 (2) from the release source commit. Check distribution signing, export compliance, `PrivacyInfo.xcprivacy`, and removal of the legacy `TandJ` artwork.
+- Run a live round and check the optional practice question, answer feedback, scorecard, and replay on the physical iPhone. Verify iPad layout, large text, VoiceOver, Reduce Motion, and recovery for unavailable settings or a slow connection.
+- Keep the build 2 screenshots in the version draft. The new sets replace the build 1 screenshots. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+- Verify the App Privacy answers against the selected build before submission. [App Store Connect](https://appstoreconnect.apple.com/apps/6843516404/distribution/ios/version/inflight)
+- The previous reply to Apple under Guideline 2.1 showed build 1. For build 2, capture a new uninterrupted walkthrough that starts at launch and ends on the scorecard. Save the recording under **App Review Information → Attachment** and include the device, OS, and build in **Notes**.
+- The existing release draft uses automatic release after approval. Verify the draft and attached recording before adding the version for review. [Apple submission steps](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/)
+
+## Build 2 QA
+
+| Check | Result |
+| --- | --- |
+| Swift core tests | 22 passed |
+| Physical iPhone 17 Pro | iOS 27.3 beta 3 (24C5058a). Installed and launched build 2. Passed practice, a live three-question round, answer feedback, scorecard, and editing the completed round. |
+| 13-inch iPad Pro (M5) simulator | iPadOS 26.5. Passed the same flow in portrait. |
+| Current listing screenshots | Captured and inspected five screens per device. [iPhone](../Screenshots/AppStore/1.0-2/iPhone-17-Pro) · [iPad](../Screenshots/AppStore/1.0-2/iPad-Pro-13-inch) |
+| Still to check | VoiceOver, Reduce Motion, large text, iPad landscape and narrow windows, and recovery for unavailable settings or a network failure. |
+
+App Review asked for a fresh screen recording from launch on a physical device running the latest OS. The available iPhone is on a prerelease build, and CoreDevice screen recording is unavailable on that device. The current public iOS release when QA ran was 27.2.1. [Apple software releases](https://support.apple.com/en-us/100100)
+
+## Store description draft
+
+Start a 10-question quiz from Quick Play or build a round around a topic you want to explore. Choose 1 to 50 questions, pick a difficulty, and play multiple choice, true or false, or a mix of both.
+
+See the correct answer after each question and your score at the end. Play again with the same settings or change your round. The optional practice question under Help works offline. Live rounds use Open Trivia DB and need an internet connection.
+
+## App Review notes draft
+
+Trivia Round Builder is a free general-knowledge game for people who want to play a quiz or customize it by topic, length, difficulty, and format. The app requires no account, credentials, or sample files.
+
+From launch, tap **Quick Play** for a 10-question mixed round. To try a shorter round, tap **Build a round**, enter **3** for the question count, tap **Done** on the keyboard, and tap **Start round**. Choose an answer, tap **Next question**, and tap **See results** after the final answer to open the scorecard. Open **Help → How to play** for an offline practice question.
+
+Live rounds require an internet connection. Open Trivia DB supplies the topics and questions over HTTPS. Its API data is available under Creative Commons Attribution-ShareAlike 4.0. The source and license are linked under **Help → About Trivia**. If the service limits requests, the app shows a countdown until retry is available.
+
+The initial store release is configured for the United States. Gameplay and question selection do not vary by region. The app has no user submissions, subscriptions, or in-app purchases.
+
+[Open Trivia DB configuration and license](https://opentdb.com/api_config.php) · [Support](https://github.com/GetRighhttt/Trivia-Round-Builder/blob/master/docs/support.md) · [Privacy policy](https://github.com/GetRighhttt/Trivia-Round-Builder/blob/master/docs/privacy-policy.md)
