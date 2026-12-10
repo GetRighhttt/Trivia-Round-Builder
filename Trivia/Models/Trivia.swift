@@ -8,10 +8,21 @@ struct TriviaData: Decodable {
     let responseCode: Int
     let results: [Question]
 
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        responseCode = try container.decode(Int.self, forKey: .responseCode)
+        results = responseCode == 0 ? try container.decode([Question].self, forKey: .results) : []
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case responseCode, results
+    }
+
     struct Question: Decodable {
         let question: String
         let correctAnswer: String
         let incorrectAnswers: [String]
+        let category: String?
 
         var answers: [Answer] {
             let correct = Answer(text: correctAnswer, isCorrect: true)
@@ -19,10 +30,11 @@ struct TriviaData: Decodable {
             return ([correct] + incorrect).shuffled()
         }
 
-        init(question: String, correctAnswer: String, incorrectAnswers: [String]) {
+        init(question: String, correctAnswer: String, incorrectAnswers: [String], category: String? = nil) {
             self.question = question
             self.correctAnswer = correctAnswer
             self.incorrectAnswers = incorrectAnswers
+            self.category = category
         }
 
         init(from decoder: Decoder) throws {
@@ -31,10 +43,11 @@ struct TriviaData: Decodable {
             correctAnswer = try Self.decodeText(container.decode(String.self, forKey: .correctAnswer))
             incorrectAnswers = try container.decode([String].self, forKey: .incorrectAnswers)
                 .map(Self.decodeText)
+            category = try container.decodeIfPresent(String.self, forKey: .category).map(Self.decodeText)
         }
 
         private enum CodingKeys: String, CodingKey {
-            case question, correctAnswer, incorrectAnswers
+            case question, correctAnswer, incorrectAnswers, category
         }
 
         private static func decodeText(_ encoded: String) throws -> String {

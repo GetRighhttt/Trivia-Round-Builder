@@ -1,260 +1,335 @@
 import SwiftUI
 
-/// Collects the category, difficulty, type, and question count before starting a round.
+/// Opens a quick round or keeps a custom draft while the player switches screens.
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2026-10-29
 struct ContentView: View {
-    @StateObject private var categoryStore = CategoryStore()
-    @State private var questionCount = "30"
-    @State private var selectedCategoryID: Int?
-    @State private var questionType = TriviaSettings.QuestionType.any
-    @State private var difficulty = TriviaSettings.Difficulty.medium
-    @State private var categoryLoadID = UUID()
-    @State private var showsCategories = false
-    @FocusState private var isEditingCount: Bool
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var countFieldWidth: CGFloat = 116
-    @ScaledMetric(relativeTo: .subheadline) private var countFieldAccessoryInset: CGFloat = 36
-    @ScaledMetric(relativeTo: .subheadline) private var countPresetWidth: CGFloat = 48
-    @ScaledMetric(relativeTo: .subheadline) private var formatTileWidth: CGFloat = 94
-    @ScaledMetric(relativeTo: .subheadline) private var difficultyTileWidth: CGFloat = 70
-
-    private var settings: TriviaSettings? {
-        guard let count = TriviaSettings.questionCount(from: questionCount) else { return nil }
-        return TriviaSettings(
-            questionCount: count,
-            category: categoryStore.categories.first { $0.id == selectedCategoryID },
-            questionType: questionType,
-            difficulty: difficulty
-        )
+    private enum Route: Hashable {
+        case builder
+        case round(TriviaSettings)
     }
 
+    private enum HelpSheet: String, Identifiable {
+        case walkthrough
+        case about
+
+        var id: Self { self }
+    }
+
+    private let quickRound = TriviaSettings(questionCount: 10)
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @StateObject private var categoryStore = CategoryStore()
+    @State private var path: [Route] = []
+    @State private var draft = TriviaSettings(questionCount: 10)
+    @State private var countText = "10"
+    @State private var builderMessage: String?
+    @State private var helpSheet: HelpSheet?
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    countCard
-
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Pick a topic").font(.headline).accessibilityAddTraits(.isHeader)
-                        Button {
-                            isEditingCount = false
-                            showsCategories = true
-                        } label: {
-                            HStack(spacing: 14) {
-                                Image(systemName: "square.grid.2x2.fill")
-                                    .font(.title3)
-                                    .foregroundStyle(TriviaTheme.highlight)
-                                    .frame(width: 46, height: 46)
-                                    .background(TriviaTheme.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
-                                Text(settings?.category?.name ?? "All categories")
-                                    .font(.headline)
-                                    .foregroundStyle(.primary)
-                                    .multilineTextAlignment(.leading)
-                                Spacer(minLength: 0)
-                                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                            }
-                            .triviaCard()
-                        }
-                        .buttonStyle(.plain)
-                        if categoryStore.isLoading {
-                            ProgressView("Finding topics…").font(.caption)
-                        } else if let message = categoryStore.errorMessage {
-                            Text(message).font(.caption).foregroundStyle(.secondary)
-                            Button("Retry categories") { categoryLoadID = UUID() }.font(.caption.weight(.semibold))
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text("Choose a format").font(.headline).accessibilityAddTraits(.isHeader)
-                        setupGrid(columns: TriviaSettings.QuestionType.allCases.count, minimum: formatTileWidth, spacing: 10) {
-                            ForEach(TriviaSettings.QuestionType.allCases) { type in
-                                Button { questionType = type } label: {
-                                    VStack(spacing: 10) {
-                                        Image(systemName: type == .any ? "shuffle" : type == .multipleChoice ? "list.bullet" : "checkmark.circle")
-                                            .font(.title3.weight(.medium))
-                                        Text(type == .any ? "Mixed" : type == .multipleChoice ? "Choices" : "True / false")
-                                            .font(.subheadline.weight(.semibold))
-                                            .multilineTextAlignment(.center)
-                                    }
-                                    .padding(.horizontal, 8)
-                                    .frame(maxWidth: .infinity, minHeight: 78)
-                                    .padding(.vertical, 8)
-                                    .foregroundStyle(questionType == type ? .white : Color.primary)
-                                    .background(questionType == type ? TriviaTheme.accent : TriviaTheme.surface, in: RoundedRectangle(cornerRadius: 20))
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(type.title)
-                                .accessibilityAddTraits(questionType == type ? .isSelected : [])
-                            }
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text("Set the challenge").font(.headline).accessibilityAddTraits(.isHeader)
-                        setupGrid(columns: TriviaSettings.Difficulty.allCases.count, minimum: difficultyTileWidth, spacing: 8) {
-                            ForEach(TriviaSettings.Difficulty.allCases) { level in
-                                Button { difficulty = level } label: {
-                                    Text(level == .any ? "Any" : level.title)
-                                        .font(.subheadline.weight(.semibold))
-                                        .multilineTextAlignment(.center)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 8)
-                                        .frame(maxWidth: .infinity, minHeight: 46)
-                                        .foregroundStyle(difficulty == level ? TriviaTheme.highlight : Color.secondary)
-                                        .background(difficulty == level ? TriviaTheme.accent.opacity(0.12) : TriviaTheme.surface, in: Capsule())
-                                        .overlay(Capsule().stroke(difficulty == level ? TriviaTheme.accent : .clear, lineWidth: 1.5))
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityAddTraits(difficulty == level ? .isSelected : [])
-                            }
-                        }
-                    }
+        NavigationStack(path: $path) {
+            GeometryReader { geometry in
+                ScrollView {
+                    homeContent
+                        .frame(minHeight: geometry.size.height)
                 }
-                .frame(maxWidth: 600)
-                .padding(24)
-                .frame(maxWidth: .infinity)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(TriviaTheme.background.ignoresSafeArea())
+            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("Trivia")
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom) {
-                NavigationLink(value: settings ?? TriviaSettings()) {
-                    PrimaryButton(text: "Let's play", background: settings == nil ? .gray : TriviaTheme.accent)
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .builder:
+                    RoundBuilderView(
+                        draft: $draft,
+                        countText: $countText,
+                        message: builderMessage,
+                        categoryStore: categoryStore
+                    ) { settings in
+                        builderMessage = nil
+                        path.append(.round(settings))
+                    }
+                case .round(let settings):
+                    TriviaView(settings: settings) { message in
+                        draft = settings
+                        countText = String(settings.questionCount)
+                        builderMessage = message
+                        path = [.builder]
+                    } onHome: {
+                        path.removeAll()
+                    }
                 }
-                .disabled(settings == nil)
-                .frame(maxWidth: 600)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity)
-                .background(TriviaTheme.background)
             }
-            .navigationDestination(for: TriviaSettings.self) { settings in
-                TriviaView(settings: settings)
-            }
-            .sheet(isPresented: $showsCategories) {
-                CategoryPicker(categories: categoryStore.categories, selection: $selectedCategoryID)
+            .sheet(item: $helpSheet) { sheet in
+                switch sheet {
+                case .walkthrough:
+                    WalkthroughView { helpSheet = nil }
+                case .about:
+                    AboutTriviaView()
+                }
             }
             .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { isEditingCount = false }
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button { helpSheet = .walkthrough } label: {
+                            Label("How to play", systemImage: "play.circle")
+                        }
+                        Button { helpSheet = .about } label: {
+                            Label("About Trivia", systemImage: "info.circle")
+                        }
+                    } label: {
+                        Image(systemName: "questionmark.circle")
+                            .accessibilityLabel("Help")
+                    }
                 }
             }
-            .task(id: categoryLoadID) { await categoryStore.loadCategories() }
         }
         .tint(TriviaTheme.highlight)
     }
 
-    private var countCard: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            countHeaderLayout {
-                Text("Round length")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                countField
+    private var homeContent: some View {
+        VStack(spacing: 18) {
+            Button {
+                path.append(.round(quickRound))
+            } label: {
+                quickPlayCard
             }
-            setupGrid(columns: countPresets.count, minimum: countPresetWidth, spacing: 8) {
-                ForEach(countPresets, id: \.self) { count in
+            .buttonStyle(.plain)
+            .accessibilityLabel("Quick Play, mixed topics")
+            .accessibilityValue("\(quickRound.questionCount) questions, medium difficulty, mixed format")
+
+            NavigationLink(value: Route.builder) {
+                Label("Build a round", systemImage: "slider.horizontal.3")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: 520)
+        .padding(24)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var quickPlayCard: some View {
+        let card = RoundedRectangle(cornerRadius: 16)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+            : AnyLayout(HStackLayout(spacing: 16))
+
+        return layout {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Quick Play")
+                    .font(.subheadline.monospaced().weight(.semibold))
+                    .foregroundStyle(TriviaTheme.homeAccent)
+                Text("Mixed topics")
+                    .triviaTitle()
+                Text("\(quickRound.questionCount) questions · Medium · Mixed format")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Image(systemName: "play.fill")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(TriviaTheme.homeAccent)
+                .frame(width: 48, height: 48)
+                .background(TriviaTheme.homeAccent.opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(24)
+        .frame(maxWidth: .infinity, minHeight: 160, alignment: .leading)
+        .background {
+            card.fill(Color.primary.opacity(0.08)).offset(x: 3, y: 3)
+            card.fill(Color(uiColor: .secondarySystemGroupedBackground))
+        }
+        .overlay { card.strokeBorder(.primary.opacity(0.16)) }
+        .contentShape(card)
+    }
+}
+
+private struct RoundBuilderView: View {
+    @Binding var draft: TriviaSettings
+    @Binding var countText: String
+    let message: String?
+    @ObservedObject var categoryStore: CategoryStore
+    let onStart: (TriviaSettings) -> Void
+
+    @State private var categoryLoadID = UUID()
+    @State private var showsCategories = false
+    @FocusState private var isEditingCount: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var count: Int? { TriviaSettings.questionCount(from: countText) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if let message {
+                    Label(message, systemImage: "info.circle")
+                        .font(.subheadline)
+                        .triviaCard()
+                }
+
+                Button {
+                    isEditingCount = false
+                    showsCategories = true
+                } label: {
+                    settingRow("Topic", value: draft.category?.name ?? "All topics", symbol: "chevron.right")
+                }
+                .buttonStyle(.plain)
+
+                if categoryStore.isLoading {
+                    ProgressView("Finding topics…").font(.subheadline)
+                } else if let message = categoryStore.errorMessage {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(message).font(.subheadline).foregroundStyle(.secondary)
+                        Button("Retry topics") { categoryLoadID = UUID() }
+                            .frame(minHeight: 44)
+                    }
+                }
+
+                Menu {
+                    Picker("Difficulty", selection: $draft.difficulty) {
+                        ForEach(TriviaSettings.Difficulty.allCases) { level in
+                            Text(level.title).tag(level)
+                        }
+                    }
+                } label: {
+                    settingRow("Difficulty", value: draft.difficulty.title, symbol: "chevron.up.chevron.down")
+                }
+                .buttonStyle(.plain)
+
+                Menu {
+                    Picker("Format", selection: $draft.questionType) {
+                        ForEach(TriviaSettings.QuestionType.allCases) { type in
+                            Text(type.title).tag(type)
+                        }
+                    }
+                } label: {
+                    settingRow("Format", value: draft.questionType.title, symbol: "chevron.up.chevron.down")
+                }
+                .buttonStyle(.plain)
+
+                lengthControls
+            }
+            .frame(maxWidth: 520)
+            .padding(24)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(TriviaTheme.background.ignoresSafeArea())
+        .navigationTitle("Build a round")
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) { if !isEditingCount { startFooter } }
+        .sheet(isPresented: $showsCategories) {
+            CategoryPicker(categories: categoryStore.categories, selection: $draft.category)
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { isEditingCount = false }
+            }
+        }
+        .task(id: categoryLoadID) { await categoryStore.loadCategories() }
+    }
+
+    private var lengthControls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Round length")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: 8))
+                : AnyLayout(HStackLayout(spacing: 8))
+
+            layout {
+                ForEach([5, 10, 20], id: \.self) { preset in
                     Button {
-                        questionCount = String(count)
+                        countText = String(preset)
                         isEditingCount = false
                     } label: {
-                        Text("\(count)")
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                        Text("\(preset)")
+                            .font(.subheadline.monospacedDigit().weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(Int(questionCount) == count ? TriviaTheme.ink : .white.opacity(0.8))
-                            .background(Int(questionCount) == count ? TriviaTheme.lime : .white.opacity(0.08), in: Capsule())
+                            .foregroundStyle(count == preset ? .white : .primary)
+                            .background(
+                                count == preset ? TriviaTheme.accent : TriviaTheme.background,
+                                in: RoundedRectangle(cornerRadius: 9)
+                            )
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(count) questions")
-                    .accessibilityAddTraits(Int(questionCount) == count ? .isSelected : [])
+                    .accessibilityLabel("\(preset) questions")
+                    .accessibilityAddTraits(count == preset ? .isSelected : [])
                 }
             }
-            Text(settings == nil ? "Enter a whole number from 1 to 50." : "Custom count: 1 to 50 questions")
-                .font(.caption2)
-                .foregroundStyle(settings == nil ? TriviaTheme.lime : .white.opacity(0.65))
+
+            TextField("Custom count", text: $countText)
+                .keyboardType(.numberPad)
+                .focused($isEditingCount)
+                .accessibilityLabel("Number of questions")
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(TriviaTheme.background, in: RoundedRectangle(cornerRadius: 9))
+
+            Text(count == nil ? "Enter a whole number from 1 to 50." : "Custom count from 1 to 50")
+                .font(.footnote)
+                .foregroundStyle(count == nil ? Color(uiColor: .systemRed) : Color.secondary)
         }
-        .padding(22)
-        .foregroundStyle(.white)
-        .background(TriviaTheme.ink, in: RoundedRectangle(cornerRadius: 28))
+        .triviaCard()
     }
 
-    private var countHeaderLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-            : AnyLayout(HStackLayout(spacing: 12))
+    private var startFooter: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let count {
+                Text("\(count) questions · \(draft.difficulty.title) · \(draft.questionType.title)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Button {
+                guard let count else { return }
+                var settings = draft
+                settings.questionCount = count
+                onStart(settings)
+            } label: {
+                PrimaryButton(text: "Start round")
+            }
+            .buttonStyle(.plain)
+            .disabled(count == nil)
+        }
+        .frame(maxWidth: 520)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
+        .background(TriviaTheme.background)
     }
 
-    private var countField: some View {
-        let shape = RoundedRectangle(cornerRadius: 14)
-        return TextField("", text: $questionCount, prompt: Text("30").foregroundColor(TriviaTheme.lime.opacity(0.6)))
-            .font(.system(.largeTitle, design: .rounded).weight(.bold).monospacedDigit())
-            .keyboardType(.numberPad)
-            .multilineTextAlignment(.trailing)
-            .foregroundStyle(TriviaTheme.lime)
-            .tint(TriviaTheme.lime)
-            .focused($isEditingCount)
-            .accessibilityLabel("Number of questions")
-            .padding(.trailing, countFieldAccessoryInset)
-            .padding(.leading, 12)
-            .padding(.vertical, 4)
-            .frame(minHeight: 48)
-            .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : countFieldWidth)
-            .background(.white.opacity(0.08), in: shape)
-            .overlay {
-                shape.strokeBorder(TriviaTheme.lime.opacity(isEditingCount ? 1 : 0.5), lineWidth: 1)
-                    .allowsHitTesting(false)
+    private func settingRow(_ title: String, value: String, symbol: String) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.subheadline).foregroundStyle(.secondary)
+                Text(value).font(.headline)
             }
-            .overlay(alignment: .trailing) {
-                Image(systemName: "pencil")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(TriviaTheme.lime)
-                    .padding(.trailing, 12)
-                    .accessibilityHidden(true)
-                    .allowsHitTesting(false)
-            }
-            .contentShape(shape)
-            .simultaneousGesture(TapGesture().onEnded { isEditingCount = true })
-    }
-
-    private var countPresets: [Int] { [10, 20, 30, 50] }
-
-    @ViewBuilder
-    private func setupGrid<Content: View>(
-        columns: Int,
-        minimum: CGFloat,
-        spacing: CGFloat,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        let content = content()
-
-        let grid = { (columnCount: Int) in
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: columnCount), spacing: spacing) {
-                content
-            }
+            Spacer(minLength: 0)
+            Image(systemName: symbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(TriviaTheme.highlight)
+                .accessibilityHidden(true)
         }
-
-        if dynamicTypeSize.isAccessibilitySize {
-            grid(1)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                grid(columns)
-                    .frame(minWidth: CGFloat(columns) * minimum + CGFloat(columns - 1) * spacing)
-                grid(2)
-                    .frame(minWidth: 2 * minimum + spacing)
-                grid(1)
-            }
-        }
+        .multilineTextAlignment(.leading)
+        .triviaCard()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 
 private struct CategoryPicker: View {
     let categories: [TriviaCategory]
-    @Binding var selection: Int?
+    @Binding var selection: TriviaCategory?
     @State private var search = ""
     @Environment(\.dismiss) private var dismiss
 
@@ -265,8 +340,8 @@ private struct CategoryPicker: View {
     var body: some View {
         NavigationStack {
             List {
-                categoryRow("All categories", id: nil)
-                ForEach(filtered) { category in categoryRow(category.name, id: category.id) }
+                categoryRow(nil)
+                ForEach(filtered) { category in categoryRow(category) }
                 if filtered.isEmpty && !search.isEmpty {
                     Text("No matching topics. Try another search.").foregroundStyle(.secondary)
                 }
@@ -279,18 +354,20 @@ private struct CategoryPicker: View {
         }
     }
 
-    private func categoryRow(_ name: String, id: Int?) -> some View {
-        Button {
-            selection = id
+    private func categoryRow(_ category: TriviaCategory?) -> some View {
+        let isSelected = selection?.id == category?.id
+
+        return Button {
+            selection = category
             dismiss()
         } label: {
             HStack {
-                Text(name).foregroundStyle(.primary)
+                Text(category?.name ?? "All topics").foregroundStyle(.primary)
                 Spacer()
-                if selection == id { Image(systemName: "checkmark").foregroundStyle(TriviaTheme.highlight) }
+                if isSelected { Image(systemName: "checkmark").foregroundStyle(TriviaTheme.highlight) }
             }
             .padding(.vertical, 8)
         }
-        .accessibilityAddTraits(selection == id ? .isSelected : [])
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

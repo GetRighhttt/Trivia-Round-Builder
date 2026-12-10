@@ -6,27 +6,16 @@ import SwiftUI
 /// - Since: 2026-10-29
 struct QuestionView: View {
     @EnvironmentObject private var triviaManager: TriviaManager
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AccessibilityFocusState(for: .voiceOver) private var promptIsFocused: Bool
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                HStack {
-                    Text("QUESTION \(triviaManager.index + 1) / \(triviaManager.length)")
-                        .font(.caption.weight(.bold)).tracking(1)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Label("\(triviaManager.score)", systemImage: "star.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(TriviaTheme.highlight)
-                }
+            VStack(alignment: .leading, spacing: 16) {
+                questionStatus
                 ProgressBar(progress: triviaManager.progress)
-                Text(triviaManager.question)
-                    .font(.system(.title2, design: .rounded).weight(.bold))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 12)
-                    .accessibilityAddTraits(.isHeader)
-                VStack(spacing: 12) {
+                questionCard
+                VStack(spacing: 8) {
                     ForEach(triviaManager.answerRows) { answer in
                         AnswerView(answer: answer) { triviaManager.chooseAnswer(id: answer.id) }
                     }
@@ -34,35 +23,67 @@ struct QuestionView: View {
                 if let feedback = triviaManager.answerFeedback {
                     Label(feedback.message, systemImage: feedback.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
                         .multilineTextAlignment(.leading)
-                } else {
-                    Text("Choose one answer to continue.").font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .frame(maxWidth: 600)
+            .frame(maxWidth: 520)
             .padding(24)
             .frame(maxWidth: .infinity)
         }
-        // Start each question with a fresh scroll position while keeping the footer in place.
         .id(triviaManager.index)
+        .task(id: triviaManager.index) {
+            guard UIAccessibility.isVoiceOverRunning else { return }
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            promptIsFocused = true
+        }
         .onChange(of: triviaManager.answerFeedback) { feedback in
             if let feedback {
                 UIAccessibility.post(notification: .announcement, argument: feedback.message)
             }
         }
         .safeAreaInset(edge: .bottom) {
-            Button { triviaManager.navigateToNextQuestion() } label: {
-                PrimaryButton(
-                    text: triviaManager.index + 1 == triviaManager.length ? "See results" : "Next question",
-                    background: triviaManager.answerSelected ? TriviaTheme.accent : .gray
-                )
+            if triviaManager.answerSelected {
+                Button { triviaManager.navigateToNextQuestion() } label: {
+                    PrimaryButton(text: triviaManager.index + 1 == triviaManager.length ? "See results" : "Next question")
+                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: 520)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
+                .background(TriviaTheme.background)
             }
-            .disabled(!triviaManager.answerSelected)
-            .frame(maxWidth: 600)
-            .padding(.horizontal, 24).padding(.vertical, 12)
-            .frame(maxWidth: .infinity)
-            .background(TriviaTheme.background)
         }
+    }
+
+    private var questionStatus: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+
+        return layout {
+            Text("Question \(triviaManager.index + 1) of \(triviaManager.length)")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text("\(triviaManager.score) correct")
+        }
+        .font(.subheadline.monospacedDigit().weight(.semibold))
+        .foregroundStyle(.secondary)
+    }
+
+    private var questionCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let topic = triviaManager.questionTopic {
+                Text(topic)
+                    .font(.subheadline.monospaced().weight(.semibold))
+            }
+            Text(triviaManager.question)
+                .triviaQuestion()
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($promptIsFocused)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(TriviaTheme.topicPaper, in: RoundedRectangle(cornerRadius: 12))
     }
 }

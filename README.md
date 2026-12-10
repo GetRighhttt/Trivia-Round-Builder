@@ -2,13 +2,20 @@
 
 <img src="Trivia/Assets.xcassets/AppIcon.appiconset/TriviaIcon.png" alt="Trivia app icon with a checked lime answer on a purple background" width="96" height="96">
 
-A SwiftUI trivia game I built in 2022 as one of my first iOS projects. About four years later, I refactored the code and refreshed the interface, expanding the original cartoon trivia game to support more topics and round settings.
+A SwiftUI trivia game for iPhone and iPad. Tap the **Quick Play** card for 10 questions across mixed topics, or choose **Build a round** to set the topic, difficulty, format, and length. Questions come from Open Trivia DB.
 
-Players choose the number of questions, category, question type, and difficulty. Each round loads questions from Open Trivia DB, shuffles the answers, and shows the final score.
+I built the original cartoon trivia game in 2022 as one of my first iOS projects. The current version uses the same one-question-at-a-time format and adds a round builder.
 
-## Screenshots
+## Play a round
 
-Round setup at the default and largest accessibility text sizes, followed by answer feedback in a sample round.
+- **Quick Play** starts 10 medium-difficulty questions with mixed formats. The Help menu includes an optional practice question.
+- **Build a round** lets you search topics, choose a difficulty and format, and enter 1 to 50 questions. Use the 5, 10, or 20 presets for a quick setup. The builder keeps your selections as you move between screens.
+- Each question accepts one answer. The game shows and announces the correct choice, then waits for you to tap **Next question**.
+- On the scorecard, tap **Play again** to request the same settings or **Edit round** to change them. If a replay fails, **Back to results** returns to your scorecard.
+
+## Earlier screenshots
+
+Earlier interface showing round setup at the default and largest accessibility text sizes, followed by answer feedback in a sample round.
 
 <img src="Screenshots/setup-dark.png" alt="Trivia setup with the editable round length and presets in a row" width="240"> <img src="Screenshots/setup-accessibility.png" alt="Trivia setup at the largest accessibility text size, with round length presets stacked vertically" width="240"> <img src="Screenshots/answer-feedback.png" alt="A selected wrong answer marked with an X and the correct answer marked with a check" width="240">
 
@@ -26,26 +33,20 @@ For a physical device, select your signing team in the app target's Signing & Ca
 - `Trivia/Services`: the Open Trivia DB request, response checks, and request errors.
 - `Trivia/TriviaManager.swift`: loading, answer selection, scoring, and question progress. Changes to game state run on the main actor.
 - `Trivia/CategoryStore.swift`: category loading and retry state for the setup screen.
-- `Trivia/Views`: the splash screen, home screen, game, and results.
+- `Trivia/Views`: home, the round builder, practice, gameplay, and results.
 - `Trivia/Components`: answer buttons, primary button labels, and the progress bar.
 - `Trivia/Text+TriviaStyle.swift`: shared text styles.
 - `Tests/TriviaCoreTests`: game state and network response tests.
 
 The Xcode project compiles the app directly. `Package.swift` makes the models, service, and game state available to tests on macOS without an iOS simulator.
 
-## Game behavior
+## How questions load
 
-The setup screen accepts a whole number from 1 to 50, with shortcuts for 10, 20, 30, and 50 questions. Tap the count field or its pencil icon to enter a custom count. Categories open in a searchable sheet. Format and difficulty use selection buttons. The play button stays disabled for empty, invalid, or out-of-range input. Categories load from the API and include an All categories option. If category loading fails, players can retry or play with all categories.
+Rounds load when you start or replay. If too few questions match, **Edit round** opens the builder with your selections and suggests a change. If topics fail to load, you can retry or play with **All topics**.
 
-Question types are Mixed, Multiple choice, and True or false. Difficulty can be Any difficulty, Easy, Medium, or Hard. A new setup starts with 30 questions, all categories, mixed types, and medium difficulty. Choosing an unrestricted option omits that filter from the request.
+Requests use Base64 encoding so punctuation and Unicode appear as plain text. Open Trivia DB limits question requests to one per IP address every five seconds. Start, Replay, and Retry share a cooldown, and the retry button shows the remaining wait. See the [API documentation](https://opentdb.com/api_config.php) for response codes and request options, and the [category endpoint](https://opentdb.com/api_category.php) for available categories.
 
-Questions load when a game starts. A loading indicator appears during the request. If too few questions match, **Change settings** takes the player back to setup with their selections. Other load failures can offer **Try again**.
-
-Each question accepts one answer and awards one point for a correct choice. A check marks the correct choice and an X marks an incorrect choice the player picked. The app shows and announces the result to VoiceOver, including the correct answer after a miss. **Next question** opens the next prompt at the top of the screen. **Play again** requests a new round with the same settings and resets the score once it loads. **Build a different round** returns to setup.
-
-Some category, type, and difficulty combinations have fewer questions than requested. The app reports this and suggests reducing the count or changing the filters. It does not silently change the requested round. Requests use Base64 encoding so punctuation and Unicode appear as plain text. Open Trivia DB limits question requests to one per IP address every five seconds. A retry during that window can show a rate-limit message. See the [API documentation](https://opentdb.com/api_config.php) for response codes and request options, and the [category endpoint](https://opentdb.com/api_category.php) for available categories.
-
-Scores are kept for the current game only. There is no offline question bank or saved game history.
+Questions and scores are kept in memory for the current round.
 
 ## Check changes
 
@@ -65,7 +66,7 @@ xcodebuild -project Trivia.xcodeproj -scheme Trivia \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-For a manual check, try counts of 1 and 50, then empty text, 0, and 51. Choose a category and true/false questions, finish a round, replay, and return to change settings. Try loading with the network disconnected. Also check large text sizes, a narrow screen, VoiceOver answer selection, and Reduce Motion during the splash screen.
+For a manual check, start with Quick Play, then try counts of 1 and 50, empty text, 0, and 51 in the builder. Choose a topic and true-or-false questions, finish a round, replay, and edit the completed round's settings. Try loading with the network disconnected. Check large text sizes, a narrow screen, VoiceOver answer selection, and Reduce Motion in the optional practice round.
 
 ## Credits
 

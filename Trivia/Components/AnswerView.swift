@@ -35,7 +35,7 @@ struct AnswerView: View {
     var body: some View {
         if answer.state == .available {
             Button(action: select) {
-                row.contentShape(RoundedRectangle(cornerRadius: 20))
+                row.contentShape(RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(.plain)
         } else {
@@ -68,12 +68,12 @@ struct AnswerView: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-        .background(TriviaTheme.surface, in: RoundedRectangle(cornerRadius: 20))
+        .padding(12)
+        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+        .background(resultColor?.opacity(0.13) ?? TriviaTheme.surface, in: RoundedRectangle(cornerRadius: 12))
         .overlay {
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(resultColor ?? .primary.opacity(0.06), lineWidth: resultColor == nil ? 1 : 2)
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(resultColor ?? TriviaTheme.rule, lineWidth: resultColor == nil ? 1 : 2)
         }
     }
 }

@@ -6,7 +6,7 @@ Trivia is published by Stefan Bayne. The app runs without accounts, ads, or anal
 
 ## On your device
 
-Trivia keeps your questions, answers, and score in memory for the current round. The app saves a local preference to remember whether you completed or skipped the walkthrough. You can remove the preference by deleting the app from your device.
+Trivia keeps your questions, answers, and score in memory for the current round.
 
 ## Live questions
 

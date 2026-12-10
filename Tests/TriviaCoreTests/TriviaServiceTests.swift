@@ -17,6 +17,7 @@ final class TriviaServiceTests: XCTestCase {
             "response_code": 0,
             "results": [[
                 "question": encode(question),
+                "category": encode("Entertainment: Cartoon & Animations"),
                 "correct_answer": encode("Jerry & friends"),
                 "incorrect_answers": [encode("Nobody")]
             ]]
@@ -38,6 +39,7 @@ final class TriviaServiceTests: XCTestCase {
             difficulty: .medium
         ))
         XCTAssertEqual(questions.first?.question, question)
+        XCTAssertEqual(questions.first?.category, "Entertainment: Cartoon & Animations")
         XCTAssertEqual(questions.first?.correctAnswer, "Jerry & friends")
         XCTAssertEqual(questions.first?.incorrectAnswers, ["Nobody"])
         XCTAssertEqual(questions.first?.answers.filter(\.isCorrect).count, 1)
@@ -126,8 +128,34 @@ final class TriviaServiceTests: XCTestCase {
     }
 
     func testAPIRateLimitIsReportedEvenWithHTTP200() async {
-        await assertFailure(body: Data(#"{"response_code":5,"results":[]}"#.utf8)) { error in
-            guard case TriviaError.api(5) = error else { return XCTFail("Expected rate limit") }
+        await assertFailure(body: Data(#"{"response_code":5,"result":[]}"#.utf8)) { error in
+            guard case TriviaError.rateLimited = error else { return XCTFail("Expected rate limit") }
+        }
+    }
+
+    func testHTTP429SharesRetryAfterAcrossServiceInstances() async throws {
+        let rateLimit = TriviaQuestionRateLimit()
+        let service = makeService(
+            status: 429, body: Data(), headers: ["Retry-After": "12"], rateLimit: rateLimit
+        )
+        let startedAt = Date()
+        let retryAt: Date
+        do {
+            _ = try await service.fetchQuestions()
+            return XCTFail("Expected rate limit")
+        } catch TriviaError.rateLimited(let date) {
+            retryAt = date
+            XCTAssertGreaterThanOrEqual(date.timeIntervalSince(startedAt), 12)
+        }
+
+        let replay = makeService(status: 200, body: questionResponse(), rateLimit: rateLimit) { _ in
+            XCTFail("Replay made a request during cooldown")
+        }
+        do {
+            _ = try await replay.fetchQuestions()
+            XCTFail("Expected the same cooldown to block replay")
+        } catch TriviaError.rateLimited(let date) {
+            XCTAssertEqual(date, retryAt)
         }
     }
 
@@ -156,18 +184,20 @@ final class TriviaServiceTests: XCTestCase {
     private func makeService(
         status: Int,
         body: Data,
+        headers: [String: String]? = nil,
+        rateLimit: TriviaQuestionRateLimit? = nil,
         inspect: ((URLRequest) throws -> Void)? = nil
     ) -> TriviaService {
         StubURLProtocol.handler = { request in
             try inspect?(request)
             let response = try XCTUnwrap(HTTPURLResponse(
-                url: try XCTUnwrap(request.url), statusCode: status, httpVersion: nil, headerFields: nil
+                url: try XCTUnwrap(request.url), statusCode: status, httpVersion: nil, headerFields: headers
             ))
             return (response, body)
         }
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
-        return TriviaService(session: URLSession(configuration: configuration))
+        return TriviaService(session: URLSession(configuration: configuration), questionRateLimit: rateLimit)
     }
 
     private func encode(_ text: String) -> String {

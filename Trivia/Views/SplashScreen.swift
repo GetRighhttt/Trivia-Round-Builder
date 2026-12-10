@@ -1,23 +1,24 @@
 import SwiftUI
 
-/// Displays the launch artwork before opening quiz setup.
+/// Displays the launch artwork before opening Trivia.
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2026-10-29
-struct SplashScreen: View {
+struct SplashScreen<Destination: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isActive = false
+    @ViewBuilder let destination: () -> Destination
 
     var body: some View {
         if isActive {
-            ContentView()
+            destination()
         } else {
             ZStack {
                 TriviaTheme.background.ignoresSafeArea()
                 VStack(spacing: 20) {
                     Image(systemName: "sparkle")
                         .font(.system(size: 48, weight: .medium))
-                        .foregroundStyle(TriviaTheme.lime)
+                        .foregroundStyle(TriviaTheme.scorePaper)
                         .frame(width: 112, height: 112)
                         .background(TriviaTheme.ink, in: RoundedRectangle(cornerRadius: 32))
                     Text("Trivia").triviaTitle()
@@ -25,7 +26,7 @@ struct SplashScreen: View {
             }
             .task {
                 do { try await Task.sleep(nanoseconds: 500_000_000) } catch { return }
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isActive = true }
+                withAnimation(reduceMotion ? nil : .triviaSplashExit) { isActive = true }
             }
         }
     }

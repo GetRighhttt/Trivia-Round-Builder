@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		115E2719292271E200A439BF /* TriviaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115E2718292271E200A439BF /* TriviaApp.swift */; };
+		75D6B515749A47308E3296D4 /* Animation+AppMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E39F0FB0AE14DE288649C39 /* Animation+AppMotion.swift */; };
 		115E271B292271E200A439BF /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115E271A292271E200A439BF /* ContentView.swift */; };
 		115E271D292271E400A439BF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 115E271C292271E400A439BF /* Assets.xcassets */; };
 		115E2720292271E400A439BF /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 115E271F292271E400A439BF /* Preview Assets.xcassets */; };
@@ -24,11 +25,14 @@
 		A10000000000000000000001 /* TriviaService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* TriviaService.swift */; };
 		A20000000000000000000001 /* TriviaSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* TriviaSettings.swift */; };
 		A20000000000000000000003 /* CategoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* CategoryStore.swift */; };
+		A30000000000000000000001 /* WalkthroughView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000002 /* WalkthroughView.swift */; };
+		A30000000000000000000003 /* AboutTriviaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000004 /* AboutTriviaView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		115E2715292271E200A439BF /* Trivia.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Trivia.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		115E2718292271E200A439BF /* TriviaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaApp.swift; sourceTree = "<group>"; };
+		2E39F0FB0AE14DE288649C39 /* Animation+AppMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Animation+AppMotion.swift"; sourceTree = "<group>"; };
 		115E271A292271E200A439BF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		115E271C292271E400A439BF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		115E271F292271E400A439BF /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -45,6 +49,8 @@
 		A10000000000000000000002 /* TriviaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaService.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* TriviaSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaSettings.swift; sourceTree = "<group>"; };
 		A20000000000000000000004 /* CategoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryStore.swift; sourceTree = "<group>"; };
+		A30000000000000000000002 /* WalkthroughView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkthroughView.swift; sourceTree = "<group>"; };
+		A30000000000000000000004 /* AboutTriviaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutTriviaView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -113,9 +119,12 @@
 			isa = PBXGroup;
 			children = (
 				115E271A292271E200A439BF /* ContentView.swift */,
+				2E39F0FB0AE14DE288649C39 /* Animation+AppMotion.swift */,
 				115E272C2922832C00A439BF /* QuestionView.swift */,
 				115E27352922913200A439BF /* TriviaView.swift */,
 				11FB297B2922C681002C9801 /* SplashScreen.swift */,
+				A30000000000000000000002 /* WalkthroughView.swift */,
+				A30000000000000000000004 /* AboutTriviaView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -209,6 +218,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				11FB297C2922C681002C9801 /* SplashScreen.swift in Sources */,
+				A30000000000000000000001 /* WalkthroughView.swift in Sources */,
+				A30000000000000000000003 /* AboutTriviaView.swift in Sources */,
 				A10000000000000000000001 /* TriviaService.swift in Sources */,
 				A20000000000000000000001 /* TriviaSettings.swift in Sources */,
 				A20000000000000000000003 /* CategoryStore.swift in Sources */,
@@ -220,6 +231,7 @@
 				115E271B292271E200A439BF /* ContentView.swift in Sources */,
 				115E27322922898600A439BF /* Answer.swift in Sources */,
 				115E2719292271E200A439BF /* TriviaApp.swift in Sources */,
+				75D6B515749A47308E3296D4 /* Animation+AppMotion.swift in Sources */,
 				115E272F292284CF00A439BF /* ProgressBar.swift in Sources */,
 				115E273429228A5500A439BF /* AnswerView.swift in Sources */,
 				115E272B2922823400A439BF /* Text+TriviaStyle.swift in Sources */,

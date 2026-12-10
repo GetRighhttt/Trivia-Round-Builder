@@ -8,9 +8,21 @@ struct TriviaView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var triviaManager: TriviaManager
     @State private var gameID = UUID()
+    @State private var confirmsExit = false
+    let onEdit: (String?) -> Void
+    let onHome: () -> Void
 
-    init(settings: TriviaSettings = TriviaSettings()) {
+    init(settings: TriviaSettings, onEdit: @escaping (String?) -> Void, onHome: @escaping () -> Void) {
         _triviaManager = StateObject(wrappedValue: TriviaManager(settings: settings))
+        self.onEdit = onEdit
+        self.onHome = onHome
+    }
+
+    private var topic: String { triviaManager.settings.category?.name ?? "Mixed topics" }
+
+    private var isPlaying: Bool {
+        triviaManager.hasQuestions && !triviaManager.reachedEnd
+            && !triviaManager.isLoading && triviaManager.loadFailure == nil
     }
 
     var body: some View {
@@ -20,71 +32,114 @@ struct TriviaView: View {
             } else if let failure = triviaManager.loadFailure {
                 loadFailureView(failure)
             } else if triviaManager.reachedEnd {
-                ScrollView {
-                    VStack(spacing: 28) {
-                        Image(systemName: "flag.checkered")
-                            .font(.system(size: 44)).foregroundStyle(TriviaTheme.highlight)
-                            .padding(.top, 32)
-                        Text("Round complete").triviaTitle()
-                        VStack(spacing: 12) {
-                            Text("YOUR SCORE").font(.caption.weight(.bold)).tracking(2)
-                            Text("\(triviaManager.score)")
-                                .font(.system(size: 88, weight: .bold, design: .rounded))
-                                .foregroundStyle(TriviaTheme.lime)
-                            Text("out of \(triviaManager.length) questions").foregroundStyle(.white.opacity(0.7))
-                        }
-                        .padding(32).frame(maxWidth: .infinity)
-                        .foregroundStyle(.white)
-                        .background(TriviaTheme.ink, in: RoundedRectangle(cornerRadius: 28))
-                        Text("Another round, another chance to surprise yourself.")
-                            .font(.body).foregroundStyle(.secondary)
-                        Button { gameID = UUID() } label: { PrimaryButton(text: "Play again") }
-                        Button("Build a different round") { dismiss() }.font(.headline)
-                    }
-                    .padding(24).frame(maxWidth: 600).frame(maxWidth: .infinity)
-                }
+                resultsView
             } else if triviaManager.hasQuestions {
                 QuestionView().environmentObject(triviaManager)
             } else {
                 loadingView
             }
         }
-        .navigationTitle(triviaManager.settings.category?.name ?? "Mixed topics")
+        .navigationTitle(topic)
         .navigationBarTitleDisplayMode(.inline)
-        .multilineTextAlignment(.center)
+        .navigationBarBackButtonHidden(isPlaying)
+        .toolbar {
+            if isPlaying {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("End round") { confirmsExit = true }
+                }
+            }
+        }
+        .confirmationDialog("End this round?", isPresented: $confirmsExit, titleVisibility: .visible) {
+            Button("End round", role: .destructive) { dismiss() }
+            Button("Keep playing", role: .cancel) {}
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TriviaTheme.background.ignoresSafeArea())
         .task(id: gameID) { await triviaManager.fetchTrivia() }
     }
 
-    private func loadFailureView(_ failure: TriviaLoadFailure) -> some View {
-        let needsDifferentSettings = failure.recovery == .changeSettings
-        let title: LocalizedStringKey = needsDifferentSettings ? "Adjust your round" : "Let's try that again"
-        return ScrollView {
-            VStack(spacing: 24) {
-                Image(systemName: needsDifferentSettings ? "slider.horizontal.3" : "wifi.exclamationmark")
-                    .font(.largeTitle)
-                    .foregroundStyle(TriviaTheme.highlight)
-                    .accessibilityHidden(true)
-                Text(title).triviaTitle()
-                Text(failure.message).foregroundStyle(.secondary)
-                if needsDifferentSettings {
-                    Button { dismiss() } label: { PrimaryButton(text: "Change settings") }
-                } else {
-                    Button { gameID = UUID() } label: { PrimaryButton(text: "Try again") }
-                    Button("Change settings") { dismiss() }.font(.headline)
+    private var resultsView: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(topic)
+                        .font(.subheadline.monospaced().weight(.semibold))
+                    Text("Round complete")
+                        .triviaQuestion()
+                        .accessibilityAddTraits(.isHeader)
+                    Text("\(triviaManager.score) / \(triviaManager.length)")
+                        .font(.system(.largeTitle, design: .serif).weight(.bold).monospacedDigit())
+                        .foregroundStyle(TriviaTheme.scorePaper)
+                        .accessibilityLabel("\(triviaManager.score) out of \(triviaManager.length)")
+                    Text("\(triviaManager.score) correct · \(triviaManager.length - triviaManager.score) missed")
+                        .font(.subheadline)
                 }
+                .padding(24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(.white)
+                .background(TriviaTheme.ink, in: RoundedRectangle(cornerRadius: 16))
+
+                Button { gameID = UUID() } label: {
+                    PrimaryButton(text: "Play again")
+                }
+                .buttonStyle(.plain)
+                Button("Edit round") { onEdit(nil) }.frame(minHeight: 44)
+                Button("Home", action: onHome).frame(minHeight: 44)
             }
-            .padding(24).frame(maxWidth: 600).frame(maxWidth: .infinity)
+            .frame(maxWidth: 520)
+            .padding(24)
+            .frame(maxWidth: .infinity)
         }
     }
 
-    private var loadingView: some View {
-        VStack(spacing: 20) {
-            ProgressView().controlSize(.large).tint(TriviaTheme.highlight)
-            Text("Getting your round ready").font(.headline)
-            Text("A little curiosity goes a long way.").font(.subheadline).foregroundStyle(.secondary)
+    private func loadFailureView(_ failure: TriviaLoadFailure) -> some View {
+        let needsDifferentSettings = failure.recovery == .changeSettings
+
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(needsDifferentSettings ? "Adjust your round" : "Couldn’t load the round")
+                    .triviaTitle()
+                    .accessibilityAddTraits(.isHeader)
+                Text(failure.message).foregroundStyle(.secondary)
+                if needsDifferentSettings {
+                    Button { onEdit(failure.message) } label: {
+                        PrimaryButton(text: "Edit round")
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    if let retryAt = failure.retryAt {
+                        TimelineView(.periodic(from: .now, by: 1)) { context in
+                            let remaining = ceil(retryAt.timeIntervalSince(context.date))
+                            let seconds = remaining > 0 ? Int(exactly: remaining) ?? Int.max : 0
+                            retryButton(secondsRemaining: seconds)
+                        }
+                    } else {
+                        retryButton(secondsRemaining: 0)
+                    }
+                    Button("Edit round") { onEdit(nil) }.frame(minHeight: 44)
+                }
+                if triviaManager.reachedEnd {
+                    Button("Back to results") { triviaManager.dismissReplayFailure() }.frame(minHeight: 44)
+                }
+            }
+            .frame(maxWidth: 520, alignment: .leading)
+            .padding(24)
+            .frame(maxWidth: .infinity)
         }
-        .padding(24)
+    }
+
+    private func retryButton(secondsRemaining: Int) -> some View {
+        Button { gameID = UUID() } label: {
+            PrimaryButton(text: secondsRemaining == 0 ? "Try again" : "Try again in \(secondsRemaining)s")
+        }
+        .buttonStyle(.plain)
+        .disabled(secondsRemaining > 0)
+    }
+
+    private var loadingView: some View {
+        ProgressView("Getting your round ready")
+            .controlSize(.large)
+            .tint(TriviaTheme.highlight)
+            .padding(24)
     }
 }

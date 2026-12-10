@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Starts the trivia app with its launch screen.
+/// Opens Trivia with Quick Play and the round builder.
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2022-11-14
@@ -8,7 +8,7 @@ import SwiftUI
 struct TriviaApp: App {
     var body: some Scene {
         WindowGroup {
-            SplashScreen()
+            ContentView()
         }
     }
 }

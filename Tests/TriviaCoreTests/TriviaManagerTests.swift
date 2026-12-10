@@ -59,6 +59,11 @@ final class TriviaManagerTests: XCTestCase {
         XCTAssertFalse(manager.isLoading)
         XCTAssertEqual(manager.score, 1)
 
+        manager.dismissReplayFailure()
+        XCTAssertNil(manager.loadFailure)
+        XCTAssertTrue(manager.reachedEnd)
+        XCTAssertEqual(manager.score, 1)
+
         await manager.fetchTrivia()
         XCTAssertNil(manager.loadFailure)
         XCTAssertFalse(manager.reachedEnd)

@@ -32,6 +32,7 @@ final class TriviaManager: ObservableObject {
     @Published private(set) var reachedEnd = false
     @Published private(set) var selectedAnswerID: UUID?
     @Published private(set) var question = ""
+    @Published private(set) var questionTopic: String?
     @Published private(set) var answerChoices: [Answer] = []
     @Published private(set) var score = 0
     @Published private(set) var length = 0
@@ -116,6 +117,11 @@ final class TriviaManager: ObservableObject {
         }
     }
 
+    func dismissReplayFailure() {
+        guard reachedEnd, !isLoading else { return }
+        loadFailure = nil
+    }
+
     func chooseAnswer(answer: Answer) {
         chooseAnswer(id: answer.id)
     }
@@ -133,6 +139,7 @@ final class TriviaManager: ObservableObject {
         selectedAnswerID = nil
         let currentQuestion = questions[index]
         question = currentQuestion.question
+        questionTopic = currentQuestion.category
         answerChoices = currentQuestion.answers
     }
 }
@@ -145,10 +152,17 @@ struct TriviaLoadFailure {
 
     let message: String
     let recovery: Recovery
+    let retryAt: Date?
 
     init(error: Error) {
         message = error.localizedDescription
-        switch error as? TriviaError {
+        let triviaError = error as? TriviaError
+        if case .rateLimited(let date) = triviaError {
+            retryAt = date
+        } else {
+            retryAt = nil
+        }
+        switch triviaError {
         case .api(1), .api(2), .noQuestions, .invalidQuestionCount:
             recovery = .changeSettings
         default:
