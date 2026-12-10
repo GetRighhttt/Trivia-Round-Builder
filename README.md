@@ -1,5 +1,7 @@
 # Trivia
 
+![Trivia artwork with purple answer tiles and a lime checkmark](docs/readme-header.jpg)
+
 <img src="Trivia/Assets.xcassets/AppIcon.appiconset/TriviaIcon.png" alt="Trivia app icon with a checked lime answer on a purple background" width="96" height="96">
 
 A SwiftUI trivia game for iPhone and iPad. Tap the **Quick Play** card for 10 questions across mixed topics, or choose **Build a round** to set the topic, difficulty, format, and length. Questions come from Open Trivia DB.
