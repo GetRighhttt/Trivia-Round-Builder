@@ -1,3 +1,10 @@
+//
+//  Trivia.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import Foundation
 
 /// Decodes the response wrapper and question data from Open Trivia DB.

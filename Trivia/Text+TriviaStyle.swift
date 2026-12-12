@@ -1,3 +1,10 @@
+//
+//  Text+TriviaStyle.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import SwiftUI
 
 /// Defines the colors and type styles shared by setup and gameplay.

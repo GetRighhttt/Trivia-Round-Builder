@@ -1,3 +1,10 @@
+//
+//  QuestionView.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import SwiftUI
 
 /// Shows the current question, its answers, and the controls for advancing after a response.

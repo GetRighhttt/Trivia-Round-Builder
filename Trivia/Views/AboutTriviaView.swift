@@ -1,3 +1,10 @@
+//
+//  AboutTriviaView.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 12/9/26.
+//
+
 import SwiftUI
 
 struct AboutTriviaView: View {

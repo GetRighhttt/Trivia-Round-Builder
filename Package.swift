@@ -1,4 +1,11 @@
 // swift-tools-version: 5.7
+//
+//  Package.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import PackageDescription
 
 /// Builds the quiz models and services separately so their tests can run without the SwiftUI app.

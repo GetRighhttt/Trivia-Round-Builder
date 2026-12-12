@@ -1,3 +1,10 @@
+//
+//  Answer.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import Foundation
 
 /// Gives each answer choice its own identity so the round can track the selected choice.

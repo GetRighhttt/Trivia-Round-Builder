@@ -1,3 +1,10 @@
+//
+//  TriviaSettingsTests.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import XCTest
 @testable import TriviaCore
 

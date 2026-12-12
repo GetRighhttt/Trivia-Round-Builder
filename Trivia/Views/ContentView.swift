@@ -1,3 +1,10 @@
+//
+//  ContentView.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import SwiftUI
 
 /// Opens a quick round or keeps a custom draft while the player switches screens.

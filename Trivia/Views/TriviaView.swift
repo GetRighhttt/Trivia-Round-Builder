@@ -1,3 +1,10 @@
+//
+//  TriviaView.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import SwiftUI
 
 /// Switches between loading, gameplay, and results for the requested round.

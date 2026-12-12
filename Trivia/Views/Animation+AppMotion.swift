@@ -1,3 +1,10 @@
+//
+//  Animation+AppMotion.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 12/9/26.
+//
+
 import SwiftUI
 
 extension Animation {

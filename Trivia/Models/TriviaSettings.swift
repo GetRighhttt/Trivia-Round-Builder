@@ -1,3 +1,10 @@
+//
+//  TriviaSettings.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import Foundation
 
 /// Holds the selected filters and question count used to request a quiz round.

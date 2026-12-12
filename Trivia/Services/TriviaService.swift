@@ -1,3 +1,10 @@
+//
+//  TriviaService.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 10/29/26.
+//
+
 import Foundation
 
 /// Defines the question source so the round can be tested without a network call.

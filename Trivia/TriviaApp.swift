@@ -1,3 +1,10 @@
+//
+//  TriviaApp.swift
+//  Trivia
+//
+//  Created by Stefan Bayne on 11/14/22.
+//
+
 import SwiftUI
 
 /// Opens Trivia with Quick Play and the round builder.
