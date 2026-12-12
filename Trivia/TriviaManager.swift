@@ -122,10 +122,6 @@ final class TriviaManager: ObservableObject {
         loadFailure = nil
     }
 
-    func chooseAnswer(answer: Answer) {
-        chooseAnswer(id: answer.id)
-    }
-
     func chooseAnswer(id: UUID) {
         guard !answerSelected, !reachedEnd, !isLoading,
               let choice = answerChoices.first(where: { $0.id == id }) else { return }
@@ -144,6 +140,7 @@ final class TriviaManager: ObservableObject {
     }
 }
 
+/// Pairs a round failure with the next action and any server retry deadline.
 struct TriviaLoadFailure {
     enum Recovery {
         case changeSettings

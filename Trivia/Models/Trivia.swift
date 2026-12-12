@@ -24,6 +24,7 @@ struct TriviaData: Decodable {
         let incorrectAnswers: [String]
         let category: String?
 
+        /// Creates a shuffled set of choices with fresh identities for each presentation.
         var answers: [Answer] {
             let correct = Answer(text: correctAnswer, isCorrect: true)
             let incorrect = incorrectAnswers.map { Answer(text: $0, isCorrect: false) }

@@ -8,11 +8,12 @@ protocol TriviaLoading {
     func fetchQuestions(settings: TriviaSettings) async throws -> [TriviaData.Question]
 }
 
+/// Supplies categories independently of loading a quiz round.
 protocol TriviaCategoryLoading {
     func fetchCategories() async throws -> [TriviaCategory]
 }
 
-/// Builds Open Trivia DB requests and decodes question text before handing it to the round.
+/// Requests questions and categories from Open Trivia DB and decodes their response data.
 struct TriviaService: TriviaLoading, TriviaCategoryLoading {
     private static let liveRateLimit = TriviaQuestionRateLimit()
     private static let liveSession: URLSession = {
@@ -104,6 +105,7 @@ actor TriviaQuestionRateLimit {
     private static let interval: TimeInterval = 5
     private var nextRequest = Date.distantPast
 
+    /// Reserves the next request slot or reports its deadline without waiting.
     func reserveRequest() throws {
         try Task.checkCancellation()
         let now = Date()

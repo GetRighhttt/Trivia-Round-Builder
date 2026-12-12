@@ -19,25 +19,25 @@ final class TriviaManagerTests: XCTestCase {
         manager.navigateToNextQuestion()
         XCTAssertEqual(manager.index, 0)
 
-        manager.chooseAnswer(answer: Answer(text: "Unrelated", isCorrect: true))
+        manager.chooseAnswer(id: UUID())
         XCTAssertFalse(manager.answerSelected)
         let correct = try XCTUnwrap(manager.answerChoices.first(where: \.isCorrect))
-        manager.chooseAnswer(answer: correct)
-        manager.chooseAnswer(answer: correct)
+        manager.chooseAnswer(id: correct.id)
+        manager.chooseAnswer(id: correct.id)
         XCTAssertEqual(manager.score, 1)
 
         manager.navigateToNextQuestion()
         XCTAssertEqual(manager.index, 1)
         XCTAssertEqual(manager.progress, 1)
         XCTAssertFalse(manager.answerSelected)
-        manager.chooseAnswer(answer: correct)
+        manager.chooseAnswer(id: correct.id)
         XCTAssertFalse(manager.answerSelected)
 
         let incorrect = try XCTUnwrap(manager.answerChoices.first(where: { !$0.isCorrect }))
-        manager.chooseAnswer(answer: incorrect)
+        manager.chooseAnswer(id: incorrect.id)
         manager.navigateToNextQuestion()
         XCTAssertTrue(manager.reachedEnd)
-        manager.chooseAnswer(answer: try XCTUnwrap(manager.answerChoices.first(where: \.isCorrect)))
+        manager.chooseAnswer(id: try XCTUnwrap(manager.answerChoices.first(where: \.isCorrect)).id)
         XCTAssertEqual(manager.score, 1)
     }
 
@@ -50,7 +50,7 @@ final class TriviaManagerTests: XCTestCase {
         ])
         let manager = TriviaManager(service: service)
         await manager.fetchTrivia()
-        manager.chooseAnswer(answer: try XCTUnwrap(manager.answerChoices.first(where: \.isCorrect)))
+        manager.chooseAnswer(id: try XCTUnwrap(manager.answerChoices.first(where: \.isCorrect)).id)
         manager.navigateToNextQuestion()
         XCTAssertTrue(manager.reachedEnd)
 
