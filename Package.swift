@@ -21,7 +21,7 @@ let package = Package(
             name: "TriviaCore",
             path: "Trivia",
             exclude: ["Assets.xcassets", "Preview Content", "Components", "Views", "Info.plist", "PrivacyInfo.xcprivacy", "TriviaApp.swift", "Text+TriviaStyle.swift"],
-            sources: ["Models", "Services", "TriviaManager.swift", "CategoryStore.swift"]
+            sources: ["Models", "Services", "TriviaManager.swift", "PassAndPlayManager.swift", "CategoryStore.swift"]
         ),
         .testTarget(name: "TriviaCoreTests", dependencies: ["TriviaCore"], path: "Tests/TriviaCoreTests")
     ]

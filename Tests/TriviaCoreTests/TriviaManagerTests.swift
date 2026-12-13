@@ -32,6 +32,8 @@ final class TriviaManagerTests: XCTestCase {
         manager.chooseAnswer(id: correct.id)
         manager.chooseAnswer(id: correct.id)
         XCTAssertEqual(manager.score, 1)
+        XCTAssertEqual(manager.roundAnswers.count, 1)
+        XCTAssertEqual(manager.roundAnswers.first?.selectedAnswer, "Tom")
 
         manager.navigateToNextQuestion()
         XCTAssertEqual(manager.index, 1)
@@ -44,8 +46,14 @@ final class TriviaManagerTests: XCTestCase {
         manager.chooseAnswer(id: incorrect.id)
         manager.navigateToNextQuestion()
         XCTAssertTrue(manager.reachedEnd)
+        XCTAssertEqual(manager.roundAnswers.map(\.questionNumber), [1, 2])
+        XCTAssertEqual(manager.missedAnswers.count, 1)
+        XCTAssertEqual(manager.missedAnswers.first?.question, "Who is the cat?")
+        XCTAssertEqual(manager.missedAnswers.first?.selectedAnswer, "Jerry")
+        XCTAssertEqual(manager.missedAnswers.first?.correctAnswer, "Tom")
         manager.chooseAnswer(id: try XCTUnwrap(manager.answerChoices.first(where: \.isCorrect)).id)
         XCTAssertEqual(manager.score, 1)
+        XCTAssertEqual(manager.roundAnswers.count, 2)
     }
 
     @MainActor
@@ -65,6 +73,7 @@ final class TriviaManagerTests: XCTestCase {
         XCTAssertEqual(manager.loadFailure?.recovery, .retry)
         XCTAssertFalse(manager.isLoading)
         XCTAssertEqual(manager.score, 1)
+        XCTAssertEqual(manager.roundAnswers.count, 1)
 
         manager.dismissReplayFailure()
         XCTAssertNil(manager.loadFailure)
@@ -76,6 +85,7 @@ final class TriviaManagerTests: XCTestCase {
         XCTAssertFalse(manager.reachedEnd)
         XCTAssertFalse(manager.answerSelected)
         XCTAssertEqual(manager.score, 0)
+        XCTAssertTrue(manager.roundAnswers.isEmpty)
         XCTAssertEqual(manager.index, 0)
         XCTAssertEqual(manager.length, 2)
     }

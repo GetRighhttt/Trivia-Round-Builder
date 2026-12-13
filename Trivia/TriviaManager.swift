@@ -33,6 +33,18 @@ final class TriviaManager: ObservableObject {
         let isCorrect: Bool
     }
 
+    /// Captures the question and chosen answer before the next question replaces them.
+    struct RoundAnswer: Equatable, Identifiable {
+        let questionNumber: Int
+        let question: String
+        let topic: String?
+        let selectedAnswer: String
+        let correctAnswer: String
+        let isCorrect: Bool
+
+        var id: Int { questionNumber }
+    }
+
     @Published private(set) var isLoading = false
     @Published private(set) var loadFailure: TriviaLoadFailure?
     @Published private(set) var index = 0
@@ -43,6 +55,7 @@ final class TriviaManager: ObservableObject {
     @Published private(set) var answerChoices: [Answer] = []
     @Published private(set) var score = 0
     @Published private(set) var length = 0
+    @Published private(set) var roundAnswers: [RoundAnswer] = []
 
     private let service: any TriviaLoading
     let settings: TriviaSettings
@@ -87,6 +100,7 @@ final class TriviaManager: ObservableObject {
     }
 
     var hasQuestions: Bool { !questions.isEmpty }
+    var missedAnswers: [RoundAnswer] { roundAnswers.filter { !$0.isCorrect } }
     var progress: Double { length == 0 ? 0 : Double(index + 1) / Double(length) }
 
     init(settings: TriviaSettings = TriviaSettings(), service: any TriviaLoading = TriviaService()) {
@@ -108,6 +122,7 @@ final class TriviaManager: ObservableObject {
             length = questions.count
             index = 0
             score = 0
+            roundAnswers = []
             reachedEnd = false
             setQuestion()
         } catch {
@@ -149,11 +164,20 @@ final class TriviaManager: ObservableObject {
             !answerSelected,
             !reachedEnd,
             !isLoading,
-            let choice = answerChoices.first(where: { $0.id == id })
+            let choice = answerChoices.first(where: { $0.id == id }),
+            let correctAnswer = answerChoices.first(where: \.isCorrect)
         else {
             return
         }
         selectedAnswerID = choice.id
+        roundAnswers.append(RoundAnswer(
+            questionNumber: index + 1,
+            question: question,
+            topic: questionTopic,
+            selectedAnswer: choice.text,
+            correctAnswer: correctAnswer.text,
+            isCorrect: choice.isCorrect
+        ))
         if choice.isCorrect {
             score += 1
         }

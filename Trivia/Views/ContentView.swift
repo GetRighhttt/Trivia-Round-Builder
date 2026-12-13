@@ -15,6 +15,7 @@ struct ContentView: View {
     private enum Route: Hashable {
         case builder
         case round(TriviaSettings)
+        case passAndPlay
     }
 
     private enum HelpSheet: String, Identifiable {
@@ -65,6 +66,8 @@ struct ContentView: View {
                     } onHome: {
                         path.removeAll()
                     }
+                case .passAndPlay:
+                    PassAndPlayView { path.removeAll() }
                 }
             }
             .sheet(item: $helpSheet) { sheet in
@@ -112,6 +115,15 @@ struct ContentView: View {
                     .padding(.horizontal, 14)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink(value: Route.passAndPlay) {
+                Label("Pass & Play", systemImage: "person.2.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .background(TriviaTheme.surface, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(TriviaTheme.rule) }
             }
             .buttonStyle(.plain)
         }

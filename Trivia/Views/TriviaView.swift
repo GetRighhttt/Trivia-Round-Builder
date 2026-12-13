@@ -16,6 +16,7 @@ struct TriviaView: View {
     @StateObject private var triviaManager: TriviaManager
     @State private var gameID = UUID()
     @State private var confirmsExit = false
+    @State private var showsMissedQuestions = false
     let onEdit: (String?) -> Void
     let onHome: () -> Void
 
@@ -86,6 +87,10 @@ struct TriviaView: View {
                 .foregroundStyle(.white)
                 .background(TriviaTheme.ink, in: RoundedRectangle(cornerRadius: 16))
 
+                if !triviaManager.missedAnswers.isEmpty {
+                    missedQuestionReview
+                }
+
                 Button { gameID = UUID() } label: {
                     PrimaryButton(text: "Play again")
                 }
@@ -97,6 +102,42 @@ struct TriviaView: View {
             .padding(24)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    private var missedQuestionReview: some View {
+        DisclosureGroup(
+            "Review missed questions (\(triviaManager.missedAnswers.count))",
+            isExpanded: $showsMissedQuestions
+        ) {
+            VStack(alignment: .leading, spacing: 16) {
+                ForEach(triviaManager.missedAnswers) { answer in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Question \(answer.questionNumber)")
+                            .font(.caption.monospaced().weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        if let topic = answer.topic {
+                            Text(topic)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        Text(answer.question)
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("Your answer: \(answer.selectedAnswer)")
+                            .foregroundStyle(.secondary)
+                        Text("Correct answer: \(answer.correctAnswer)")
+                            .fontWeight(.semibold)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if answer.id != triviaManager.missedAnswers.last?.id {
+                        Divider()
+                    }
+                }
+            }
+            .padding(.top, 12)
+        }
+        .font(.subheadline)
+        .triviaCard()
     }
 
     private func loadFailureView(_ failure: TriviaLoadFailure) -> some View {

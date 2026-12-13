@@ -28,6 +28,8 @@
 		A30000000000000000000001 /* WalkthroughView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000002 /* WalkthroughView.swift */; };
 		A30000000000000000000003 /* AboutTriviaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000004 /* AboutTriviaView.swift */; };
 		A30000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000006 /* PrivacyInfo.xcprivacy */; };
+		B40000000000000000000001 /* PassAndPlayManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40000000000000000000002 /* PassAndPlayManager.swift */; };
+		B40000000000000000000003 /* PassAndPlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40000000000000000000004 /* PassAndPlayView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,6 +55,8 @@
 		A30000000000000000000002 /* WalkthroughView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkthroughView.swift; sourceTree = "<group>"; };
 		A30000000000000000000004 /* AboutTriviaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutTriviaView.swift; sourceTree = "<group>"; };
 		A30000000000000000000006 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B40000000000000000000002 /* PassAndPlayManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassAndPlayManager.swift; sourceTree = "<group>"; };
+		B40000000000000000000004 /* PassAndPlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassAndPlayView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -95,6 +99,7 @@
 				115E271E292271E400A439BF /* Preview Content */,
 				115E272A2922823400A439BF /* Text+TriviaStyle.swift */,
 				115E27392922992900A439BF /* TriviaManager.swift */,
+				B40000000000000000000002 /* PassAndPlayManager.swift */,
 				A20000000000000000000004 /* CategoryStore.swift */,
 			);
 			path = Trivia;
@@ -125,6 +130,7 @@
 				2E39F0FB0AE14DE288649C39 /* Animation+AppMotion.swift */,
 				115E272C2922832C00A439BF /* QuestionView.swift */,
 				115E27352922913200A439BF /* TriviaView.swift */,
+				B40000000000000000000004 /* PassAndPlayView.swift */,
 				11FB297B2922C681002C9801 /* SplashScreen.swift */,
 				A30000000000000000000002 /* WalkthroughView.swift */,
 				A30000000000000000000004 /* AboutTriviaView.swift */,
@@ -232,6 +238,8 @@
 				115E27382922933E00A439BF /* Trivia.swift in Sources */,
 				115E2728292272EC00A439BF /* PrimaryButton.swift in Sources */,
 				115E273A2922992900A439BF /* TriviaManager.swift in Sources */,
+				B40000000000000000000001 /* PassAndPlayManager.swift in Sources */,
+				B40000000000000000000003 /* PassAndPlayView.swift in Sources */,
 				115E271B292271E200A439BF /* ContentView.swift in Sources */,
 				115E27322922898600A439BF /* Answer.swift in Sources */,
 				115E2719292271E200A439BF /* TriviaApp.swift in Sources */,
