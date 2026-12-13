@@ -138,6 +138,11 @@ final class TriviaManager: ObservableObject {
             throw URLError(.badServerResponse)
         }
 
+        return try questions(from: data)
+    }
+
+    /// Decodes the API status and maps successful records into playable questions.
+    private nonisolated static func questions(from data: Data) throws -> [TriviaQuestion] {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         let payload = try decoder.decode(TriviaData.self, from: data)
