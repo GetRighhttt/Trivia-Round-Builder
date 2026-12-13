@@ -35,8 +35,13 @@ final class CategoryStore: ObservableObject {
             try Task.checkCancellation()
             categories = loadedCategories
         } catch {
-            guard !Task.isCancelled, !(error is CancellationError),
-                  (error as? URLError)?.code != .cancelled else { return }
+            guard
+                !Task.isCancelled,
+                !(error is CancellationError),
+                (error as? URLError)?.code != .cancelled
+            else {
+                return
+            }
             errorMessage = "Categories couldn't load. You can retry or start a game with all categories."
         }
     }

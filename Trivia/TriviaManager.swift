@@ -71,8 +71,12 @@ final class TriviaManager: ObservableObject {
     }
 
     var answerFeedback: AnswerFeedback? {
-        guard let selectedAnswerID,
-              let correctAnswer = answerChoices.first(where: \.isCorrect) else { return nil }
+        guard
+            let selectedAnswerID,
+            let correctAnswer = answerChoices.first(where: \.isCorrect)
+        else {
+            return nil
+        }
         if selectedAnswerID == correctAnswer.id {
             return AnswerFeedback(message: String(localized: "Correct."), isCorrect: true)
         }
@@ -108,14 +112,25 @@ final class TriviaManager: ObservableObject {
             setQuestion()
         } catch {
             // Leaving the game cancels its view task; returning can load again.
-            guard !Task.isCancelled, !(error is CancellationError),
-                  (error as? URLError)?.code != .cancelled else { return }
+            guard
+                !Task.isCancelled,
+                !(error is CancellationError),
+                (error as? URLError)?.code != .cancelled
+            else {
+                return
+            }
             loadFailure = TriviaLoadFailure(error: error)
         }
     }
 
     func navigateToNextQuestion() {
-        guard answerSelected, !reachedEnd, !isLoading else { return }
+        guard
+            answerSelected,
+            !reachedEnd,
+            !isLoading
+        else {
+            return
+        }
         if index + 1 < length {
             index += 1
             setQuestion()
@@ -130,8 +145,14 @@ final class TriviaManager: ObservableObject {
     }
 
     func chooseAnswer(id: UUID) {
-        guard !answerSelected, !reachedEnd, !isLoading,
-              let choice = answerChoices.first(where: { $0.id == id }) else { return }
+        guard
+            !answerSelected,
+            !reachedEnd,
+            !isLoading,
+            let choice = answerChoices.first(where: { $0.id == id })
+        else {
+            return
+        }
         selectedAnswerID = choice.id
         if choice.isCorrect {
             score += 1

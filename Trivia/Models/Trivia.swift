@@ -59,8 +59,10 @@ struct TriviaData: Decodable {
         }
 
         private static func decodeText(_ encoded: String) throws -> String {
-            guard let data = Data(base64Encoded: encoded),
-                  let text = String(data: data, encoding: .utf8) else {
+            guard
+                let data = Data(base64Encoded: encoded),
+                let text = String(data: data, encoding: .utf8)
+            else {
                 throw DecodingError.dataCorrupted(.init(
                     codingPath: [],
                     debugDescription: "Expected Base64-encoded UTF-8 text."

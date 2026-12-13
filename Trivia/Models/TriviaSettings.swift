@@ -22,8 +22,12 @@ struct TriviaSettings: Hashable {
     var isValid: Bool { Self.questionCountRange.contains(questionCount) }
 
     static func questionCount(from text: String) -> Int? {
-        guard let count = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),
-              questionCountRange.contains(count) else { return nil }
+        guard
+            let count = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),
+            questionCountRange.contains(count)
+        else {
+            return nil
+        }
         return count
     }
 
