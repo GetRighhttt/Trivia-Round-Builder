@@ -8,29 +8,20 @@
 import SwiftUI
 
 struct ProgressBar: View {
-    // numbers with decimals to show progress of questions
-    var progress: CGFloat
-    
-    var body: some View {
-        ZStack(alignment: .leading) {
-            // entire progress bar
-            Rectangle()
-                .frame(maxWidth: 350, maxHeight: 4)
-                .foregroundColor(.white)
-                .cornerRadius(20)
-            
-            // progress
-            Rectangle()
-                .frame(maxWidth: progress, maxHeight: 4)
-                .foregroundColor(Color("ShadeGreenColor"))
-                .cornerRadius(20)
-        }.shadow(radius: 10)
-    }
-}
+    let progress: CGFloat
 
-struct ProgressBar_Previews: PreviewProvider {
-    static var previews: some View {
-        // starts progress at 50 in preview
-        ProgressBar(progress: 80)
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(TriviaPalette.card)
+
+                Capsule()
+                    .fill(TriviaPalette.green)
+                    .frame(width: geometry.size.width * progress)
+            }
+        }
+        .frame(height: 5)
+        .accessibilityHidden(true)
     }
 }

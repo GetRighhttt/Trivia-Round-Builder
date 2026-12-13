@@ -8,60 +8,58 @@
 import SwiftUI
 
 struct QuestionView: View {
-    
-    @EnvironmentObject var triviaManager: TriviaManager
-    @State private var showDetail = false
-    
+    @EnvironmentObject private var triviaManager: TriviaManager
+    @AccessibilityFocusState private var questionFocused: Bool
+
     var body: some View {
-        VStack(spacing: 40) {
-            
-            // title hstack
-            HStack {
-                Text("Cartoon Trivia!")
-                    .universalTitle()
-                Spacer()
-                Text("\(triviaManager.index + 1) out of \(triviaManager.length)")
-                    .foregroundColor(Color("ButtonColor"))
-                    .fontWeight(.heavy)
-            }
-            
-            // progress bar view
-            ProgressBar(progress: triviaManager.progress)
-            
-            // display questions
-            VStack(alignment: .leading, spacing: 20) {
-                
-                // Question
-                Text(triviaManager.question)
-                    .universalText()
-                
-                // iterate through trivimanger answers and observe answer
-                ForEach (triviaManager.answerChoices, id: \.id) { answer in
-                    AnswerView(answer: answer)
-                        .environmentObject(triviaManager)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Question \(triviaManager.index + 1) of \(triviaManager.length)")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(TriviaPalette.mutedInk)
+
+                        ProgressBar(progress: triviaManager.progress)
+                    }
+
+                    Text(triviaManager.question)
+                        .font(.system(.title, design: .rounded).weight(.bold))
+                        .foregroundStyle(TriviaPalette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($questionFocused)
+
+                    VStack(spacing: 10) {
+                        ForEach(triviaManager.answerChoices) { answer in
+                            AnswerView(answer: answer)
+                        }
+                    }
                 }
+                .id("question")
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity, alignment: .center)
             }
-            Button {
-                triviaManager.navigateToNextQuestion()
-            } label: {
-                UniversalButton(text: "Continue", background: triviaManager.answerSelected ? Color("SecondaryAccentColor") : .gray)
-            }
-            .disabled(!triviaManager.answerSelected)
-            .onTapGesture {
-                withAnimation(.easeInOut(duration: 3.0)) {
-                    showDetail.toggle()
-                }
+            .onChange(of: triviaManager.index) { _ in
+                proxy.scrollTo("question", anchor: .top)
+                questionFocused = true
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color("AccentColor"))
-    }
-}
-
-struct QuestionView_Previews: PreviewProvider {
-    static var previews: some View {
-        QuestionView()
-            .environmentObject(TriviaManager())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button(action: triviaManager.navigateToNextQuestion) {
+                UniversalButton(
+                    text: triviaManager.index + 1 == triviaManager.length ? "See score" : "Continue"
+                )
+            }
+            .buttonStyle(.plain)
+            .disabled(!triviaManager.answerSelected)
+            .frame(maxWidth: 472)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .background(TriviaPalette.canvas)
+        }
     }
 }

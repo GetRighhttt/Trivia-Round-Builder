@@ -8,20 +8,20 @@
 import SwiftUI
 
 struct UniversalButton: View {
-    
-    var text: String // passed for our button
-    var background: Color = Color("ButtonColor") // bg for button
-    
+    @Environment(\.isEnabled) private var isEnabled
+
+    var text: String
+    var background: Color = TriviaPalette.coral
+
     var body: some View {
-        
         Text(text)
-            .foregroundColor(.white)
-            .padding()
-            .padding(.horizontal)
-            .background(background)
-            .cornerRadius(40)
-            .shadow(radius: 20)
-            .font(.system(size: 20))
+            .font(.headline)
+            .foregroundStyle(isEnabled ? TriviaPalette.ink : TriviaPalette.mutedInk)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(isEnabled ? background : TriviaPalette.disabledFill, in: RoundedRectangle(cornerRadius: 16))
     }
 }
 
