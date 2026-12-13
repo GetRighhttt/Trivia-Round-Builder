@@ -41,6 +41,30 @@ struct TriviaService: TriviaLoading, TriviaCategoryLoading {
 
     func fetchQuestions(settings: TriviaSettings = TriviaSettings()) async throws -> [TriviaData.Question] {
         guard settings.isValid else { throw TriviaError.invalidQuestionCount }
+        let url = try questionURL(for: settings)
+
+        try await questionRateLimit?.reserveRequest()
+        let (data, response) = try await load(from: url)
+        if response.statusCode == 429 { throw await rateLimitError(response: response) }
+        let trivia: TriviaData = try decode(data, response: response)
+        if trivia.responseCode == 5 { throw await rateLimitError(response: response) }
+        guard trivia.responseCode == 0 else { throw TriviaError.api(trivia.responseCode) }
+        guard !trivia.results.isEmpty else { throw TriviaError.noQuestions }
+        return trivia.results
+    }
+
+    func fetchCategories() async throws -> [TriviaCategory] {
+        guard let url = URL(string: "https://opentdb.com/api_category.php") else {
+            throw TriviaError.invalidURL
+        }
+        let (data, response) = try await load(from: url)
+        let catalog: CategoryResponse = try decode(data, response: response)
+        guard !catalog.triviaCategories.isEmpty else { throw TriviaError.noCategories }
+        return catalog.triviaCategories.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// Encodes the selected filters before reserving a rate-limited request slot.
+    private func questionURL(for settings: TriviaSettings) throws -> URL {
         var components = URLComponents()
         components.scheme = "https"
         components.host = "opentdb.com"
@@ -61,24 +85,7 @@ struct TriviaService: TriviaLoading, TriviaCategoryLoading {
         }
         guard let url = components.url else { throw TriviaError.invalidURL }
 
-        try await questionRateLimit?.reserveRequest()
-        let (data, response) = try await load(from: url)
-        if response.statusCode == 429 { throw await rateLimitError(response: response) }
-        let trivia: TriviaData = try decode(data, response: response)
-        if trivia.responseCode == 5 { throw await rateLimitError(response: response) }
-        guard trivia.responseCode == 0 else { throw TriviaError.api(trivia.responseCode) }
-        guard !trivia.results.isEmpty else { throw TriviaError.noQuestions }
-        return trivia.results
-    }
-
-    func fetchCategories() async throws -> [TriviaCategory] {
-        guard let url = URL(string: "https://opentdb.com/api_category.php") else {
-            throw TriviaError.invalidURL
-        }
-        let (data, response) = try await load(from: url)
-        let catalog: CategoryResponse = try decode(data, response: response)
-        guard !catalog.triviaCategories.isEmpty else { throw TriviaError.noCategories }
-        return catalog.triviaCategories.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return url
     }
 
     private func load(from url: URL) async throws -> (Data, HTTPURLResponse) {
