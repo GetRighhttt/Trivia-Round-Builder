@@ -179,6 +179,63 @@ final class TriviaServiceTests: XCTestCase {
         }
     }
 
+    func testSessionTokenIsReusedAcrossRounds() async throws {
+        var tokenRequests = 0
+        var questionTokens: [String?] = []
+        let service = makeTokenService { request in
+            if request.url?.path == "/api_token.php" {
+                tokenRequests += 1
+                return Data(#"{"response_code":0,"token":"session-one"}"#.utf8)
+            }
+            let items = URLComponents(url: try XCTUnwrap(request.url), resolvingAgainstBaseURL: false)?.queryItems
+            questionTokens.append(items?.first(where: { $0.name == "token" })?.value)
+            return self.questionResponse()
+        }
+
+        _ = try await service.fetchQuestions()
+        _ = try await service.fetchQuestions()
+        XCTAssertEqual(tokenRequests, 1)
+        XCTAssertEqual(questionTokens, ["session-one", "session-one"])
+    }
+
+    func testExpiredSessionGetsNewTokenOnRetry() async throws {
+        var tokenRequests = 0
+        var questionRequests = 0
+        let service = makeTokenService { request in
+            if request.url?.path == "/api_token.php" {
+                tokenRequests += 1
+                return Data("{\"response_code\":0,\"token\":\"session-\(tokenRequests)\"}".utf8)
+            }
+            questionRequests += 1
+            let items = URLComponents(url: try XCTUnwrap(request.url), resolvingAgainstBaseURL: false)?.queryItems
+            XCTAssertEqual(items?.first(where: { $0.name == "token" })?.value, "session-\(questionRequests)")
+            return questionRequests == 1
+                ? Data(#"{"response_code":3,"results":[]}"#.utf8)
+                : self.questionResponse()
+        }
+
+        do {
+            _ = try await service.fetchQuestions()
+            XCTFail("Expected expired session")
+        } catch TriviaError.expiredSession {}
+        _ = try await service.fetchQuestions()
+        XCTAssertEqual(tokenRequests, 2)
+    }
+
+    func testExhaustedSessionSuggestsChangingSettings() async throws {
+        let service = makeTokenService { request in
+            request.url?.path == "/api_token.php"
+                ? Data(#"{"response_code":0,"token":"session-one"}"#.utf8)
+                : Data(#"{"response_code":4,"results":[]}"#.utf8)
+        }
+        do {
+            _ = try await service.fetchQuestions()
+            XCTFail("Expected exhausted session")
+        } catch TriviaError.exhaustedSession {
+            XCTAssertEqual(TriviaLoadFailure(error: TriviaError.exhaustedSession).recovery, .changeSettings)
+        }
+    }
+
     private func assertFailure(status: Int = 200, body: Data, check: (Error) -> Void) async {
         do {
             _ = try await makeService(status: status, body: body).fetchQuestions()
@@ -205,6 +262,18 @@ final class TriviaServiceTests: XCTestCase {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
         return TriviaService(session: URLSession(configuration: configuration), questionRateLimit: rateLimit)
+    }
+
+    private func makeTokenService(body: @escaping (URLRequest) throws -> Data) -> TriviaService {
+        StubURLProtocol.handler = { request in
+            let response = try XCTUnwrap(HTTPURLResponse(
+                url: try XCTUnwrap(request.url), statusCode: 200, httpVersion: nil, headerFields: nil
+            ))
+            return (response, try body(request))
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [StubURLProtocol.self]
+        return TriviaService(session: URLSession(configuration: configuration), tokens: TriviaSessionToken())
     }
 
     private func encode(_ text: String) -> String {

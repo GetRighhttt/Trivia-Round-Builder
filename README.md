@@ -1,6 +1,6 @@
 # Trivia Round Builder
 
-![Trivia artwork with purple answer tiles and a lime checkmark](docs/readme-header.jpg)
+![Trivia Round Builder comic artwork](Screenshots/AppStore/Artwork/2026-12-14/Comic/trivia-header-3840x1646.png)
 
 Got time for a quick quiz? Tap **Quick Play** for 10 questions across mixed topics, or choose **Build a round** to pick your topic, difficulty, format, and length.
 
@@ -10,18 +10,21 @@ Trivia Round Builder is a SwiftUI game for iPhone and iPad. It started as a cart
 
 ### iPhone
 
-<img src="Screenshots/AppStore/1.0-2/iPhone-17-Pro/00-home.png" alt="Home screen with a Quick Play card and a Build a round action" width="210"> <img src="Screenshots/AppStore/1.0-2/iPhone-17-Pro/01-builder.png" alt="Round builder with topic, difficulty, format, and length controls" width="210"> <img src="Screenshots/AppStore/1.0-2/iPhone-17-Pro/03-answer-feedback.png" alt="A music question showing the selected answer and the correct answer" width="210">
+<img src="Screenshots/comic/iPhone/01-home.png" alt="Trivia home screen with Quick Play, Pass & Play, and Build a round" width="210"> <img src="Screenshots/comic/iPhone/02-answer.png" alt="Answer feedback during a Pass & Play round" width="210"> <img src="Screenshots/comic/iPhone/03-scorecard.png" alt="Pass & Play scorecard" width="210">
 
 ### iPad
 
-<img src="Screenshots/AppStore/1.0-2/iPad-Pro-13-inch/02-question.png" alt="Trivia question on iPad with four answers and round progress" width="310"> <img src="Screenshots/AppStore/1.0-2/iPad-Pro-13-inch/04-results.png" alt="iPad scorecard with Play again and Edit round actions" width="310">
+<img src="Screenshots/comic/iPad/01-home.png" alt="Trivia home screen on iPad" width="310"> <img src="Screenshots/comic/iPad/02-answer.png" alt="Answer feedback on iPad" width="310">
 
 ## Play a round
 
 - **Quick Play** uses medium difficulty and can include multiple choice and true-or-false questions. The Help menu includes an optional offline practice question.
+- **Pass & Play** lets two people take turns on one phone, with a handoff screen between questions.
 - **Build a round** lets you search topics, choose a difficulty and format, and enter 1 to 50 questions. Use the 5, 10, or 20 presets for a quick setup. The builder keeps your selections as you move between screens.
 - Each question accepts one answer. The game shows and announces the correct choice, then waits for you to tap **Next question**.
 - On the scorecard, tap **Play again** to request the same settings or **Edit round** to change them. If a replay fails, **Back to results** returns to your scorecard.
+- A streak badge appears after three or five correct answers in a row. Pass & Play counts streaks separately for each player.
+- On the solo scorecard, tap **Retry missed questions** to practice just the questions you missed. Practice works offline and keeps the original score and history.
 
 ## Run the app
 
@@ -29,7 +32,7 @@ Trivia Round Builder is a SwiftUI game for iPhone and iPad. It started as a cart
 2. Choose the `Trivia` scheme and an iPhone or iPad simulator.
 3. Run the app. The app target uses Xcode’s recommended iOS deployment target (`RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET`), which can vary with the installed Xcode version. Choose a simulator supported by that target. An internet connection is required to load categories and questions.
 
-For a physical device, select your signing team in the app target's Signing & Capabilities settings. No API key or third-party dependencies are needed.
+For a physical device, select your signing team in the app target's Signing & Capabilities settings. No API key or third-party packages are needed.
 
 ## Project layout
 
@@ -50,7 +53,7 @@ Rounds load when you start or replay. If too few questions match, **Edit round**
 
 Requests use Base64 encoding so punctuation and Unicode appear as plain text. Open Trivia DB limits question requests to one per IP address every five seconds. Start, Replay, and Retry share a cooldown, and the retry button shows the remaining wait. See the [API documentation](https://opentdb.com/api_config.php) for response codes and request options, and the [category endpoint](https://opentdb.com/api_category.php) for available categories.
 
-Questions and scores are kept in memory for the current round.
+The active round stays in memory. Recent solo round summaries and personal bests are saved on the device. Use **Share results** on either scorecard to share a score, or open the home menu to change haptic feedback.
 
 ## Check changes
 

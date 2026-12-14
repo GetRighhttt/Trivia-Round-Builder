@@ -18,14 +18,17 @@ struct PrimaryButton: View {
     var body: some View {
         HStack {
             Text(text)
+                .font(.triviaDisplay(26))
+                .tracking(0.8)
             Spacer()
             Image(systemName: "arrow.right")
         }
         .font(.headline)
         .foregroundStyle(.white)
-        .padding(20)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, minHeight: 58)
-        .background(isEnabled ? TriviaTheme.accent : TriviaTheme.ink.opacity(0.65), in: RoundedRectangle(cornerRadius: 12))
-        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .triviaPanel(isEnabled ? TriviaTheme.accent : .gray, stroke: TriviaTheme.outline, depth: isEnabled ? 4 : 0)
+        .contentShape(RoundedRectangle(cornerRadius: 16))
     }
 }

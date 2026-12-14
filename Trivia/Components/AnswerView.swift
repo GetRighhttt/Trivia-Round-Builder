@@ -6,14 +6,36 @@
 //
 
 import SwiftUI
+import UIKit
+
+/// Stores the local preference shared by Settings and the answer buttons.
+enum TriviaPreferences {
+    static let answerHapticsKey = "answerHapticsEnabled"
+}
+
+/// Celebrates the current player's streak when it reaches a milestone.
+struct TriviaStreakBadge: View {
+    let count: Int
+
+    var body: some View {
+        Label("\(count) correct in a row!", systemImage: "bolt.fill")
+            .font(.triviaDisplay(21))
+            .foregroundStyle(TriviaTheme.ink)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .triviaPanel(TriviaTheme.gold, stroke: TriviaTheme.outline)
+            .triviaRoundEntrance(.answerStamp)
+    }
+}
 
 /// Shows an answer's selection and correctness after the player responds.
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2026-10-29
 struct AnswerView: View {
-    @Environment(\.colorScheme) private var colorScheme
-    let answer: TriviaManager.AnswerRow
+    @AppStorage(TriviaPreferences.answerHapticsKey) private var answerHaptics = false
+    @ScaledMetric(relativeTo: .headline) private var markerSize: CGFloat = 36
+    let answer: AnswerRow
     let select: () -> Void
 
     private var resultColor: Color? {
@@ -21,13 +43,17 @@ struct AnswerView: View {
         case .available, .locked:
             nil
         case .correct:
-            colorScheme == .dark
-                ? Color(red: 0.47, green: 0.86, blue: 0.61)
-                : Color(red: 0.08, green: 0.38, blue: 0.22)
+            TriviaTheme.correct
         case .incorrect:
-            colorScheme == .dark
-                ? Color(red: 1, green: 0.53, blue: 0.57)
-                : Color(red: 0.66, green: 0.13, blue: 0.20)
+            TriviaTheme.incorrect
+        }
+    }
+
+    private var rowFill: Color {
+        switch answer.state {
+        case .available, .locked: TriviaTheme.surface
+        case .correct: TriviaTheme.correctPaper
+        case .incorrect: TriviaTheme.incorrectPaper
         }
     }
 
@@ -41,10 +67,15 @@ struct AnswerView: View {
 
     var body: some View {
         if answer.state == .available {
-            Button(action: select) {
-                row.contentShape(RoundedRectangle(cornerRadius: 12))
+            Button {
+                select()
+                if answerHaptics {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                }
+            } label: {
+                row
             }
-            .buttonStyle(.plain)
+            .buttonStyle(TriviaAnswerPressStyle())
         } else {
             row
                 .accessibilityElement(children: .ignore)
@@ -54,33 +85,48 @@ struct AnswerView: View {
     }
 
     private var row: some View {
-        let markerColor = resultColor ?? TriviaTheme.highlight
-        return HStack(spacing: 16) {
+        let markerFill = resultColor ?? TriviaTheme.gold
+        return HStack(spacing: 12) {
             Text(answer.marker)
-                .font(.subheadline.weight(.bold))
+                .font(.triviaDisplay(24))
                 .fixedSize()
-                .padding(6)
-                .frame(minWidth: 36, minHeight: 36)
-                .foregroundStyle(markerColor)
-                .background(markerColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 11))
+                .frame(width: markerSize, height: markerSize)
+                .foregroundStyle(resultColor == nil ? TriviaTheme.ink : TriviaTheme.surface)
+                .background(markerFill, in: Circle())
+                .overlay { Circle().strokeBorder(TriviaTheme.outline, lineWidth: 2) }
                 .accessibilityHidden(true)
             Text(answer.text)
-                .font(.body.weight(.medium))
+                .font(.system(.body, design: .rounded, weight: .semibold))
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             if let resultColor {
-                Image(systemName: answer.state == .correct ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .foregroundStyle(resultColor)
-                    .accessibilityHidden(true)
+                resultStamp(color: resultColor)
             }
         }
-        .padding(12)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
-        .background(resultColor?.opacity(0.13) ?? TriviaTheme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(resultColor ?? TriviaTheme.rule, lineWidth: resultColor == nil ? 1 : 2)
+        .triviaPanel(
+            rowFill,
+            stroke: resultColor ?? TriviaTheme.rule,
+            depth: answer.state == .locked ? 0 : 3
+        )
+    }
+
+    @ViewBuilder
+    private func resultStamp(color: Color) -> some View {
+        if answer.state == .correct {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(color)
+                .triviaRoundEntrance(.answerStamp)
+                .triviaCorrectSparks()
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: "xmark.circle.fill")
+                .foregroundStyle(color)
+                .triviaRoundEntrance(.answerStamp)
+                .accessibilityHidden(true)
         }
     }
 }

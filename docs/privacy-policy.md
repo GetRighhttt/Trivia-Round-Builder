@@ -6,7 +6,7 @@ Trivia is published by Stefan Bayne. The app runs without accounts, ads, or anal
 
 ## On your device
 
-Trivia keeps your questions, answers, and score in memory for the current round.
+Trivia keeps the active round in memory. The app saves recent solo round summaries, personal bests, and the haptic feedback preference on your device. If you tap **Share results**, the iOS share sheet lets you choose where to send the score. A Pass & Play result includes the player names shown on the scorecard.
 
 ## Live questions
 

@@ -15,6 +15,7 @@ struct AboutTriviaView: View {
             List {
                 Section("Credits") {
                     Text("Live trivia questions come from Open Trivia DB under the Creative Commons Attribution-ShareAlike 4.0 license.")
+                    Text("Bangers by the Bangers Project Authors is bundled under the SIL Open Font License 1.1.")
                     Link("Open Trivia DB", destination: URL(string: "https://opentdb.com/")!)
                     Link("CC BY-SA 4.0 license", destination: URL(string: "https://creativecommons.org/licenses/by-sa/4.0/")!)
                 }

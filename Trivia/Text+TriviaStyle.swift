@@ -12,15 +12,23 @@ import SwiftUI
 /// - Author: Stefan Bayne
 /// - Since: 2026-10-29
 enum TriviaTheme {
-    static let accent = Color(red: 45 / 255, green: 71 / 255, blue: 195 / 255)
-    static let highlight = paperColor(light: (45, 71, 195), dark: (185, 199, 255))
-    static let ink = Color(red: 32 / 255, green: 37 / 255, blue: 39 / 255)
-    static let scorePaper = Color(red: 243 / 255, green: 223 / 255, blue: 147 / 255)
-    static let background = paperColor(light: (246, 241, 231), dark: (35, 40, 42))
-    static let surface = paperColor(light: (255, 252, 247), dark: (46, 52, 54))
-    static let topicPaper = paperColor(light: (232, 224, 251), dark: (60, 49, 83))
-    static let homeAccent = paperColor(light: (100, 68, 167), dark: (196, 170, 255))
-    static let rule = paperColor(light: (165, 155, 142), dark: (117, 128, 128))
+    static let accent = Color(red: 24 / 255, green: 67 / 255, blue: 169 / 255)
+    static let highlight = paperColor(light: (24, 67, 169), dark: (166, 192, 255))
+    static let ink = Color(red: 19 / 255, green: 37 / 255, blue: 78 / 255)
+    static let titleInk = paperColor(light: (19, 37, 78), dark: (255, 239, 210))
+    static let scorePaper = Color(red: 255 / 255, green: 222 / 255, blue: 151 / 255)
+    static let background = paperColor(light: (249, 238, 224), dark: (17, 27, 49))
+    static let surface = paperColor(light: (255, 249, 238), dark: (29, 47, 79))
+    static let gold = Color(red: 1, green: 0.80, blue: 0.18)
+    static let mint = Color(red: 0.34, green: 0.88, blue: 0.79)
+    static let coral = Color(red: 1, green: 0.57, blue: 0.47)
+    static let outline = paperColor(light: (10, 25, 56), dark: (5, 12, 31))
+    static let rule = paperColor(light: (19, 37, 78), dark: (120, 151, 201))
+    static let correct = paperColor(light: (62, 96, 36), dark: (193, 220, 142))
+    static let incorrect = paperColor(light: (151, 45, 36), dark: (255, 163, 141))
+    static let correctPaper = paperColor(light: (220, 246, 201), dark: (32, 66, 54))
+    static let incorrectPaper = paperColor(light: (255, 224, 213), dark: (75, 43, 57))
+    static let progress = paperColor(light: (155, 95, 8), dark: (255, 204, 112))
 
     private static func paperColor(
         light: (CGFloat, CGFloat, CGFloat),
@@ -33,21 +41,40 @@ enum TriviaTheme {
     }
 }
 
+extension Font {
+    /// Comic lettering follows the player's text size. Reserve it for short phrases.
+    static func triviaDisplay(_ size: CGFloat, relativeTo style: TextStyle = .headline) -> Font {
+        .custom("Bangers-Regular", size: size, relativeTo: style)
+    }
+}
+
 extension View {
     func triviaCard() -> some View {
         padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(TriviaTheme.surface, in: RoundedRectangle(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(TriviaTheme.rule) }
+            .triviaPanel(TriviaTheme.surface)
+    }
+
+    /// Keeps the ink shadow behind the panel, leaving its contents and hit area unchanged.
+    func triviaPanel(_ fill: Color, stroke: Color = TriviaTheme.rule, depth: CGFloat = 3) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 16)
+        return background {
+            shape.fill(TriviaTheme.outline).offset(x: depth * 0.6, y: depth)
+            shape.fill(fill)
+                .overlay { shape.strokeBorder(stroke, lineWidth: 2) }
+        }
     }
 }
 
 extension Text {
     func triviaTitle() -> some View {
-        font(.system(.largeTitle, design: .serif).weight(.bold))
+        font(.triviaDisplay(39, relativeTo: .largeTitle))
+            .tracking(0.8)
+            .foregroundStyle(TriviaTheme.titleInk)
     }
 
     func triviaQuestion() -> some View {
-        font(.system(.title2, design: .serif).weight(.bold))
+        font(.system(.title2, design: .rounded, weight: .bold))
+            .foregroundStyle(TriviaTheme.titleInk)
     }
 }

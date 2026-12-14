@@ -17,6 +17,7 @@ final class PassAndPlayManager: ObservableObject {
         let id: Int
         let name: String
         var score = 0
+        fileprivate var streak = 0
     }
 
     @Published private(set) var phase: Phase = .loading
@@ -28,42 +29,38 @@ final class PassAndPlayManager: ObservableObject {
     @Published private(set) var retryAt: Date?
 
     private let service: any TriviaLoading
-    private var questions: [TriviaData.Question] = []
-    private let questionCount = 10
+    private var questions: [TriviaQuestion] = []
+    let settings: TriviaSettings
+    var questionCount: Int { settings.questionCount }
+    var questionsPerPlayer: Int { questionCount / players.count }
+    var questionProgress: String { "Question \(min(index + 1, questionCount)) of \(questionCount)" }
+    var nextActionTitle: String { index + 1 == questionCount ? "See results" : "Pass the phone" }
     private var isFetching = false
 
     var currentPlayer: Player { players[index % players.count] }
-    var currentQuestion: TriviaData.Question? { questions.indices.contains(index) ? questions[index] : nil }
+    var currentQuestion: TriviaQuestion? { questions.indices.contains(index) ? questions[index] : nil }
     var questionText: String { currentQuestion?.question ?? "" }
     var questionTopic: String? { currentQuestion?.category }
     var selectedAnswer: Answer? { answers.first { $0.id == selectedAnswerID } }
     var correctAnswer: Answer? { answers.first(where: \.isCorrect) }
-    var answerRows: [TriviaManager.AnswerRow] {
-        answers.enumerated().map { index, answer in
-            let state: TriviaManager.AnswerRow.State
-            if phase == .question {
-                state = .available
-            } else if answer.isCorrect {
-                state = .correct
-            } else if answer.id == selectedAnswerID {
-                state = .incorrect
-            } else {
-                state = .locked
-            }
-            return .init(
-                id: answer.id,
-                text: answer.text,
-                marker: String(UnicodeScalar(65 + index) ?? "•"),
-                state: state
-            )
-        }
+    private let answerMapper = AnswerPresentationMapper()
+
+    var answerRows: [AnswerRow] {
+        answerMapper.rows(from: answers, selectedID: selectedAnswerID)
     }
+
     var answerFeedback: String? {
-        guard phase == .feedback, let selectedAnswer, let correctAnswer else { return nil }
-        return selectedAnswer.isCorrect
-            ? String(localized: "Correct.")
-            : String(localized: "Incorrect. The correct answer is \(correctAnswer.text).")
+        guard phase == .feedback else { return nil }
+        return answerMapper.feedback(from: answers, selectedID: selectedAnswerID)?.message
     }
+
+    /// The active player's milestone, shown only on the turn that earned it.
+    var streakMilestone: Int? {
+        guard phase == .feedback else { return nil }
+        let streak = currentPlayer.streak
+        return streak == 3 || streak == 5 ? streak : nil
+    }
+
     var canReturnToResults: Bool { !questions.isEmpty && index == questions.count }
     var progress: Double { Double(index + 1) / Double(questionCount) }
     var winnerNames: String {
@@ -72,7 +69,10 @@ final class PassAndPlayManager: ObservableObject {
         return winners.count == 1 ? "\(winners[0]) wins" : "It's a tie"
     }
 
-    init(names: [String], service: any TriviaLoading = TriviaService()) {
+    /// Creates a two-player session using an even total question count from 2 through 50.
+    /// Invalid counts fail before a request; replay keeps the same filters and turn count.
+    init(names: [String], settings: TriviaSettings = TriviaSettings(questionCount: 10), service: any TriviaLoading = TriviaService()) {
+        self.settings = settings
         let defaults = ["Player 1", "Player 2"]
         players = defaults.indices.map { index in
             let name = names.indices.contains(index) ? names[index].trimmingCharacters(in: .whitespacesAndNewlines) : ""
@@ -91,17 +91,24 @@ final class PassAndPlayManager: ObservableObject {
         retryAt = nil
         defer { isFetching = false }
         do {
-            let deck = try await service.fetchQuestions(settings: TriviaSettings(questionCount: questionCount))
+            guard settings.isValid, questionCount.isMultiple(of: players.count) else {
+                throw TriviaError.invalidQuestionCount
+            }
+            let deck = try await service.fetchQuestions(settings: settings)
             try Task.checkCancellation()
             guard deck.count == questionCount else { throw TriviaError.noQuestions }
             questions = deck
-            players.indices.forEach { players[$0].score = 0 }
+            players = players.map { Player(id: $0.id, name: $0.name) }
             index = 0
             answers = []
             selectedAnswerID = nil
             phase = .handoff
         } catch {
-            guard !Task.isCancelled, !(error is CancellationError) else {
+            guard
+                !Task.isCancelled,
+                !(error is CancellationError),
+                (error as? URLError)?.code != .cancelled
+            else {
                 phase = previousPhase
                 return
             }
@@ -123,7 +130,13 @@ final class PassAndPlayManager: ObservableObject {
     func chooseAnswer(id: UUID) {
         guard phase == .question, let answer = answers.first(where: { $0.id == id }) else { return }
         selectedAnswerID = id
-        if answer.isCorrect { players[index % players.count].score += 1 }
+        let playerIndex = index % players.count
+        if answer.isCorrect {
+            players[playerIndex].score += 1
+            players[playerIndex].streak += 1
+        } else {
+            players[playerIndex].streak = 0
+        }
         phase = .feedback
     }
 

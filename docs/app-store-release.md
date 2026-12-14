@@ -1,8 +1,44 @@
 # App Store release checklist
 
+## iOS 1.1 (5), local candidate
+
+The December 14 comic artwork uses the full **Trivia Round Builder** name in the [product page header](../Screenshots/AppStore/Artwork/2026-12-14/Comic/trivia-header-3840x1646.png) and [search results image](../Screenshots/AppStore/Artwork/2026-12-14/Comic/trivia-search-1920x1280.png). The [mascot icon](../Screenshots/AppStore/Artwork/2026-12-14/Comic/trivia-icon-1024.png) is in the app target and was verified in the signed debug build installed on the iPhone 17 Pro. All three exports are opaque sRGB PNGs. The artwork is local. Check the placement previews in App Store Connect before publishing.
+
+Build 5 adds a spring for each new question card, a brief gold burst on correct answers, and animated Pass & Play handoffs and score reveals. Three and five correct answers in a row earn a badge without changing the score. Solo players can retry missed questions offline from the scorecard. The practice score stays separate from the original result and history.
+
+All 39 core tests passed. On a physical iPhone 17 Pro with iOS 27.3 RC (24C65), build 5 passed a live Pass & Play game through the share sheet and a live solo round through missed-question practice and return to the original scorecard. The new motion respects Reduce Motion in code. A separate device walkthrough with Reduce Motion enabled is pending.
+
+App Store Connect still has build 4 selected in the unsubmitted draft.
+
+## iOS 1.1 (4)
+
+Build 4 is selected in the 1.1 draft with automatic release enabled. App Store Connect shows **Add for Review**. The draft uses the cream and cobalt header, an icon adapted from the header’s quiz phone, five new screenshots per device, and a build 4 reviewer attachment. [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843516404/distribution/ios/version/inflight)
+
+Build 4 uses cream and ivory in Light Mode and deep navy in Dark Mode, with cobalt controls, teal accents, sage correct-answer feedback, and gold progress. The launch and welcome artwork use the same quiz phone as the app icon.
+
+- **Dark Mode:** Physical iPhone 17 Pro, iOS 27.3 RC (24C65). The live Pass & Play flow passed through the handoff, answer feedback, scorecard, and system share sheet. [Screenshots](../Screenshots/AppStore/1.1-4/iPhone-17-Pro)
+- **Light Mode:** 13-inch iPad Pro (M5) simulator, iPadOS 27.0 (24A434). The same flow passed after retrying the live service request. [Screenshots](../Screenshots/AppStore/1.1-4/iPad-Pro-13-inch)
+- **App Review video:** The attached Dark Mode walkthrough shows the home menu and Pass & Play through the scorecard on the physical iPhone.
+
+## iOS 1.1 (3)
+
+Build 3 was uploaded, processed, and selected in the 1.1 draft on December 14, 2026. The draft is **Prepare for Submission**, with automatic release selected and **Add for Review** available. The release was built from the working tree based on commit `75d3fe4`, with local 1.1 source, assets, and version settings. Xcode 27.2 exported the signed App Store IPA. [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843516404/distribution/ios/version/inflight)
+
+Version 1.1 adds Pass & Play, review of missed solo questions, local round history and personal bests, sharing from either scorecard, optional answer haptics in the home menu, and a clay artwork theme, app icon, launch screen, and first-run welcome.
+
+| Check | Result |
+| --- | --- |
+| Swift core tests | 36 passed. |
+| Physical iPhone 17 Pro | iOS 27.3 RC (24C65). Build 3 passed first launch, home menu, live Pass & Play handoff and answer flow, final scorecard, and native share sheet. |
+| 13-inch iPad Pro (M5) simulator | iPadOS 27.0 (24A434). Build 3 passed the same walkthrough from welcome through the share sheet. |
+| Store screenshots | Five new screenshots saved in each draft slot. [iPhone](../Screenshots/AppStore/1.1-3/iPhone-17-Pro) · [iPad](../Screenshots/AppStore/1.1-3/iPad-Pro-13-inch) |
+| Reviewer attachment | The saved 51-second physical iPhone walkthrough shows launch, welcome, the home menu, and a live Pass & Play game through the scorecard. The saved notes name the hardware, OS, and build and give solo and Pass & Play steps. |
+
+Device QA verified the haptics control in the menu. The UI runner cannot measure vibration. Dedicated VoiceOver, large text, narrow iPad windows, and network recovery checks were outside this walkthrough.
+
 ## iOS 1.0 (2)
 
-Trivia Round Builder uses bundle ID `GetRight.Trivia.StefanBayne` and SKU `trivia-ios`. App Store Connect processed build 2 on December 9, 2026. Build 2 is attached to version 1.0, with five current iPhone screenshots, five current iPad screenshots, updated listing copy, and updated review notes. The draft is **Prepare for Submission**. The build 1 submission was removed. [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843516404/distribution/ios/version/inflight)
+Trivia Round Builder uses bundle ID `GetRight.Trivia.StefanBayne` and SKU `trivia-ios`. App Store Connect processed build 2 on December 9, 2026. Build 2 is attached to version 1.0, with five current iPhone screenshots, five current iPad screenshots, updated listing copy, and updated review notes. App Store Connect shows **Ready for Distribution** for version 1.0 with build 2. App Review is complete and automatic release is selected. The build 1 submission was removed. [App Store Connect version](https://appstoreconnect.apple.com/apps/6843516404/distribution/ios/version/deliverable)
 
 Release source is commit `1eea10a` on `master`. The signed App Store IPA exported with Xcode 27.2 and the iOS 27.2 SDK. Its bundle includes `PrivacyInfo.xcprivacy` and targets iPhone and iPad. The legacy cartoon artwork was removed.
 

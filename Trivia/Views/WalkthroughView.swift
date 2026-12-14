@@ -25,12 +25,9 @@ struct WalkthroughView: View {
             ScrollViewReader { scroll in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Practice question")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(TriviaTheme.highlight)
+                        TriviaQuestionCard(topic: "Practice question", isCorrect: state.feedback?.isCorrect == true) {
                             Text(state.question)
-                                .font(.system(.title2, design: .rounded).weight(.bold))
+                                .triviaQuestion()
                                 .accessibilityAddTraits(.isHeader)
                                 .accessibilityFocused($questionFocused)
                         }
@@ -61,7 +58,7 @@ struct WalkthroughView: View {
                     .opacity(hasEntered || reduceMotion ? 1 : 0)
                     .offset(y: hasEntered || reduceMotion ? 0 : 8)
                 }
-                .onChange(of: state.feedback) { feedback in
+                .onChange(of: state.feedback) { _, feedback in
                     guard let feedback else { return }
                     if dynamicTypeSize.isAccessibilitySize && !UIAccessibility.isVoiceOverRunning {
                         withAnimation(reduceMotion ? nil : .triviaFeedbackScroll) {
@@ -82,7 +79,7 @@ struct WalkthroughView: View {
                 .frame(maxWidth: .infinity)
                 .background(TriviaTheme.background)
             }
-            .background(TriviaTheme.background.ignoresSafeArea())
+            .background { TriviaPaper() }
             .navigationTitle("How to play")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -110,8 +107,8 @@ struct WalkthroughView: View {
 private final class WalkthroughViewModel: ObservableObject {
     struct ScreenState {
         let question: String
-        let answers: [TriviaManager.AnswerRow]
-        let feedback: TriviaManager.AnswerFeedback?
+        let answers: [AnswerRow]
+        let feedback: AnswerFeedback?
     }
 
     private let answers = [
@@ -125,11 +122,9 @@ private final class WalkthroughViewModel: ObservableObject {
     var state: ScreenState {
         ScreenState(
             question: String(localized: "How many sides does a hexagon have?"),
-            answers: zip(["A", "B", "C", "D"], answers).map { marker, answer in
-                TriviaManager.AnswerRow(id: answer.id, text: answer.text, marker: marker, state: state(for: answer))
-            },
+            answers: AnswerPresentationMapper().rows(from: answers, selectedID: selectedAnswer?.id),
             feedback: selectedAnswer.map { answer in
-                TriviaManager.AnswerFeedback(
+                AnswerFeedback(
                     message: answer.isCorrect
                         ? String(localized: "Correct. A hexagon has six sides.")
                         : String(localized: "Incorrect. A hexagon has six sides."),
@@ -144,9 +139,4 @@ private final class WalkthroughViewModel: ObservableObject {
         selectedAnswer = answers.first { $0.id == id }
     }
 
-    private func state(for answer: Answer) -> TriviaManager.AnswerRow.State {
-        guard let selectedAnswer else { return .available }
-        if answer.isCorrect { return .correct }
-        return answer.id == selectedAnswer.id ? .incorrect : .locked
-    }
 }

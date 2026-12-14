@@ -19,6 +19,7 @@
 		115E27322922898600A439BF /* Answer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115E27312922898600A439BF /* Answer.swift */; };
 		115E273429228A5500A439BF /* AnswerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115E273329228A5500A439BF /* AnswerView.swift */; };
 		115E27362922913200A439BF /* TriviaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115E27352922913200A439BF /* TriviaView.swift */; };
+		E24000000000000000000002 /* MissedQuestionPracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24000000000000000000001 /* MissedQuestionPracticeView.swift */; };
 		115E27382922933E00A439BF /* Trivia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115E27372922933E00A439BF /* Trivia.swift */; };
 		115E273A2922992900A439BF /* TriviaManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115E27392922992900A439BF /* TriviaManager.swift */; };
 		11FB297C2922C681002C9801 /* SplashScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11FB297B2922C681002C9801 /* SplashScreen.swift */; };
@@ -30,6 +31,19 @@
 		A30000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000006 /* PrivacyInfo.xcprivacy */; };
 		B40000000000000000000001 /* PassAndPlayManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40000000000000000000002 /* PassAndPlayManager.swift */; };
 		B40000000000000000000003 /* PassAndPlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40000000000000000000004 /* PassAndPlayView.swift */; };
+		B50000000000000000000001 /* RoundHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000002 /* RoundHistoryStore.swift */; };
+B60000000000000000000001 /* RoundHistoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60000000000000000000002; };
+		C70000000000000000000002 /* TriviaAPIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000001; };
+		C70000000000000000000012 /* TriviaDataMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000011; };
+		C70000000000000000000022 /* TriviaHTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000021; };
+		C70000000000000000000032 /* TriviaEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000031; };
+		C70000000000000000000042 /* TriviaQuestionRateLimit.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000041; };
+		C70000000000000000000052 /* TriviaSessionToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000051; };
+		C70000000000000000000062 /* TriviaError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000061; };
+		C70000000000000000000072 /* AnswerPresentationMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70000000000000000000071; };
+		D81400000000000000000001 /* Bangers-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D81400000000000000000002 /* Bangers-Regular.ttf */; };
+		D81400000000000000000011 /* Bangers-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = D81400000000000000000012 /* Bangers-LICENSE.txt */; };
+		D81400000000000000000021 /* TriviaArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = D81400000000000000000022 /* TriviaArtwork.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +60,7 @@
 		115E27312922898600A439BF /* Answer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Answer.swift; sourceTree = "<group>"; };
 		115E273329228A5500A439BF /* AnswerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerView.swift; sourceTree = "<group>"; };
 		115E27352922913200A439BF /* TriviaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaView.swift; sourceTree = "<group>"; };
+		E24000000000000000000001 /* MissedQuestionPracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissedQuestionPracticeView.swift; sourceTree = "<group>"; };
 		115E27372922933E00A439BF /* Trivia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trivia.swift; sourceTree = "<group>"; };
 		115E27392922992900A439BF /* TriviaManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaManager.swift; sourceTree = "<group>"; };
 		11FB297B2922C681002C9801 /* SplashScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashScreen.swift; sourceTree = "<group>"; };
@@ -57,6 +72,19 @@
 		A30000000000000000000006 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B40000000000000000000002 /* PassAndPlayManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassAndPlayManager.swift; sourceTree = "<group>"; };
 		B40000000000000000000004 /* PassAndPlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassAndPlayView.swift; sourceTree = "<group>"; };
+		B50000000000000000000002 /* RoundHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundHistoryStore.swift; sourceTree = "<group>"; };
+B60000000000000000000002 /* RoundHistoryRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/RoundHistoryRepository.swift; sourceTree = "<group>"; };
+		C70000000000000000000001 /* TriviaAPIResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TriviaAPIResponse.swift; sourceTree = "<group>"; };
+		C70000000000000000000011 /* TriviaDataMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TriviaDataMapper.swift; sourceTree = "<group>"; };
+		C70000000000000000000021 /* TriviaHTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TriviaHTTPClient.swift; sourceTree = "<group>"; };
+		C70000000000000000000031 /* TriviaEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TriviaEndpoint.swift; sourceTree = "<group>"; };
+		C70000000000000000000041 /* TriviaQuestionRateLimit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TriviaQuestionRateLimit.swift; sourceTree = "<group>"; };
+		C70000000000000000000051 /* TriviaSessionToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/TriviaSessionToken.swift; sourceTree = "<group>"; };
+		C70000000000000000000061 /* TriviaError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/TriviaError.swift; sourceTree = "<group>"; };
+		C70000000000000000000071 /* AnswerPresentationMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Presentation/AnswerPresentationMapper.swift; sourceTree = "<group>"; };
+		D81400000000000000000002 /* Bangers-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Fonts/Bangers-Regular.ttf"; sourceTree = "<group>"; };
+		D81400000000000000000012 /* Bangers-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Fonts/Bangers-LICENSE.txt"; sourceTree = "<group>"; };
+		D81400000000000000000022 /* TriviaArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TriviaArtwork.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,16 +118,28 @@
 			isa = PBXGroup;
 			children = (
 				115E27302922896F00A439BF /* Models */,
+				C70000000000000000000071 /* AnswerPresentationMapper.swift */,
+				C70000000000000000000061 /* TriviaError.swift */,
+				C70000000000000000000051 /* TriviaSessionToken.swift */,
+				C70000000000000000000041 /* TriviaQuestionRateLimit.swift */,
+				C70000000000000000000031 /* TriviaEndpoint.swift */,
+				C70000000000000000000021 /* TriviaHTTPClient.swift */,
+				C70000000000000000000011 /* TriviaDataMapper.swift */,
+				C70000000000000000000001 /* TriviaAPIResponse.swift */,
 				A10000000000000000000003 /* Services */,
 				115E27292922741800A439BF /* Views */,
 				115E2726292272D200A439BF /* Components */,
 				115E2718292271E200A439BF /* TriviaApp.swift */,
+				D81400000000000000000002 /* Bangers-Regular.ttf */,
+				D81400000000000000000012 /* Bangers-LICENSE.txt */,
 				115E271C292271E400A439BF /* Assets.xcassets */,
 				A30000000000000000000006 /* PrivacyInfo.xcprivacy */,
 				115E271E292271E400A439BF /* Preview Content */,
 				115E272A2922823400A439BF /* Text+TriviaStyle.swift */,
 				115E27392922992900A439BF /* TriviaManager.swift */,
 				B40000000000000000000002 /* PassAndPlayManager.swift */,
+				B50000000000000000000002 /* RoundHistoryStore.swift */,
+ B60000000000000000000002 /* RoundHistoryRepository.swift */,
 				A20000000000000000000004 /* CategoryStore.swift */,
 			);
 			path = Trivia;
@@ -118,6 +158,7 @@
 			children = (
 				115E2727292272EC00A439BF /* PrimaryButton.swift */,
 				115E272E292284CF00A439BF /* ProgressBar.swift */,
+				D81400000000000000000022 /* TriviaArtwork.swift */,
 				115E273329228A5500A439BF /* AnswerView.swift */,
 			);
 			path = Components;
@@ -130,6 +171,7 @@
 				2E39F0FB0AE14DE288649C39 /* Animation+AppMotion.swift */,
 				115E272C2922832C00A439BF /* QuestionView.swift */,
 				115E27352922913200A439BF /* TriviaView.swift */,
+				E24000000000000000000001 /* MissedQuestionPracticeView.swift */,
 				B40000000000000000000004 /* PassAndPlayView.swift */,
 				11FB297B2922C681002C9801 /* SplashScreen.swift */,
 				A30000000000000000000002 /* WalkthroughView.swift */,
@@ -215,6 +257,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				115E2720292271E400A439BF /* Preview Assets.xcassets in Resources */,
+				D81400000000000000000001 /* Bangers-Regular.ttf in Resources */,
+				D81400000000000000000011 /* Bangers-LICENSE.txt in Resources */,
 				115E271D292271E400A439BF /* Assets.xcassets in Resources */,
 				A30000000000000000000005 /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -235,16 +279,28 @@
 				A20000000000000000000003 /* CategoryStore.swift in Sources */,
 				115E272D2922832C00A439BF /* QuestionView.swift in Sources */,
 				115E27362922913200A439BF /* TriviaView.swift in Sources */,
+				E24000000000000000000002 /* MissedQuestionPracticeView.swift in Sources */,
 				115E27382922933E00A439BF /* Trivia.swift in Sources */,
 				115E2728292272EC00A439BF /* PrimaryButton.swift in Sources */,
 				115E273A2922992900A439BF /* TriviaManager.swift in Sources */,
+				C70000000000000000000072 /* AnswerPresentationMapper.swift in Sources */,
+				C70000000000000000000062 /* TriviaError.swift in Sources */,
+				C70000000000000000000052 /* TriviaSessionToken.swift in Sources */,
+				C70000000000000000000042 /* TriviaQuestionRateLimit.swift in Sources */,
+				C70000000000000000000032 /* TriviaEndpoint.swift in Sources */,
+				C70000000000000000000022 /* TriviaHTTPClient.swift in Sources */,
+				C70000000000000000000012 /* TriviaDataMapper.swift in Sources */,
+				C70000000000000000000002 /* TriviaAPIResponse.swift in Sources */,
 				B40000000000000000000001 /* PassAndPlayManager.swift in Sources */,
+				B50000000000000000000001 /* RoundHistoryStore.swift in Sources */,
+ B60000000000000000000001 /* RoundHistoryRepository.swift in Sources */,
 				B40000000000000000000003 /* PassAndPlayView.swift in Sources */,
 				115E271B292271E200A439BF /* ContentView.swift in Sources */,
 				115E27322922898600A439BF /* Answer.swift in Sources */,
 				115E2719292271E200A439BF /* TriviaApp.swift in Sources */,
 				75D6B515749A47308E3296D4 /* Animation+AppMotion.swift in Sources */,
 				115E272F292284CF00A439BF /* ProgressBar.swift in Sources */,
+				D81400000000000000000021 /* TriviaArtwork.swift in Sources */,
 				115E273429228A5500A439BF /* AnswerView.swift in Sources */,
 				115E272B2922823400A439BF /* Text+TriviaStyle.swift in Sources */,
 			);
@@ -379,14 +435,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_ASSET_PATHS = "\"Trivia/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Trivia/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
@@ -394,7 +449,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = GetRight.Trivia.StefanBayne;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -409,14 +464,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_ASSET_PATHS = "\"Trivia/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Trivia/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
@@ -424,7 +478,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = GetRight.Trivia.StefanBayne;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

@@ -11,7 +11,7 @@ import Foundation
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2026-10-29
-struct TriviaSettings: Hashable {
+struct TriviaSettings: Hashable, Codable {
     static let questionCountRange = 1...50
 
     var questionCount = 30
@@ -31,7 +31,7 @@ struct TriviaSettings: Hashable {
         return count
     }
 
-    enum QuestionType: String, CaseIterable, Identifiable {
+    enum QuestionType: String, CaseIterable, Identifiable, Codable {
         case any = ""
         case multipleChoice = "multiple"
         case trueOrFalse = "boolean"
@@ -46,7 +46,7 @@ struct TriviaSettings: Hashable {
         }
     }
 
-    enum Difficulty: String, CaseIterable, Identifiable {
+    enum Difficulty: String, CaseIterable, Identifiable, Codable {
         case any = ""
         case easy, medium, hard
 
@@ -62,7 +62,7 @@ struct TriviaSettings: Hashable {
     }
 }
 
-struct TriviaCategory: Decodable, Hashable, Identifiable {
+struct TriviaCategory: Codable, Hashable, Identifiable {
     let id: Int
     let name: String
 }

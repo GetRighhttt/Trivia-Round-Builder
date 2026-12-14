@@ -17,11 +17,19 @@ struct TriviaView: View {
     @State private var gameID = UUID()
     @State private var confirmsExit = false
     @State private var showsMissedQuestions = false
+    @State private var showsMissedQuestionPractice = false
+    @ObservedObject private var roundHistory: RoundHistoryStore
     let onEdit: (String?) -> Void
     let onHome: () -> Void
 
-    init(settings: TriviaSettings, onEdit: @escaping (String?) -> Void, onHome: @escaping () -> Void) {
-        _triviaManager = StateObject(wrappedValue: TriviaManager(settings: settings))
+    init(
+        settings: TriviaSettings,
+        roundHistory: RoundHistoryStore,
+        onEdit: @escaping (String?) -> Void,
+        onHome: @escaping () -> Void
+    ) {
+        _triviaManager = StateObject(wrappedValue: TriviaManager(settings: settings, roundHistory: roundHistory))
+        self.roundHistory = roundHistory
         self.onEdit = onEdit
         self.onHome = onHome
     }
@@ -62,7 +70,10 @@ struct TriviaView: View {
             Button("Keep playing", role: .cancel) {}
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(TriviaTheme.background.ignoresSafeArea())
+        .background { TriviaPaper() }
+        .sheet(isPresented: $showsMissedQuestionPractice) {
+            MissedQuestionPracticeView(questions: triviaManager.missedQuestions)
+        }
         .task(id: gameID) { await triviaManager.fetchTrivia() }
     }
 
@@ -71,30 +82,56 @@ struct TriviaView: View {
             VStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(topic)
-                        .font(.subheadline.monospaced().weight(.semibold))
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     Text("Round complete")
-                        .triviaQuestion()
+                        .font(.triviaDisplay(31, relativeTo: .title))
+                        .tracking(0.8)
                         .accessibilityAddTraits(.isHeader)
-                    Text("\(triviaManager.score) / \(triviaManager.length)")
-                        .font(.system(.largeTitle, design: .serif).weight(.bold).monospacedDigit())
-                        .foregroundStyle(TriviaTheme.scorePaper)
-                        .accessibilityLabel("\(triviaManager.score) out of \(triviaManager.length)")
+                    HStack {
+                        Text("\(triviaManager.score) / \(triviaManager.length)")
+                            .font(.triviaDisplay(52, relativeTo: .largeTitle))
+                            .foregroundStyle(TriviaTheme.gold)
+                            .accessibilityLabel("\(triviaManager.score) out of \(triviaManager.length)")
+                        Spacer(minLength: 0)
+                        TriviaHost(pose: .trophy, width: 88)
+                    }
                     Text("\(triviaManager.score) correct · \(triviaManager.length - triviaManager.score) missed")
                         .font(.subheadline)
+                    if let best = roundHistory.bestScore(for: triviaManager.settings) {
+                        Text("Personal best for these settings: \(best) / \(triviaManager.length)")
+                            .font(.subheadline)
+                    }
                 }
                 .padding(24)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(.white)
-                .background(TriviaTheme.ink, in: RoundedRectangle(cornerRadius: 16))
+                .triviaPanel(TriviaTheme.ink, depth: 5)
+                .triviaRoundEntrance(.score)
 
                 if !triviaManager.missedAnswers.isEmpty {
                     missedQuestionReview
+                    Button {
+                        showsMissedQuestionPractice = true
+                    } label: {
+                        Label("Retry missed questions", systemImage: "arrow.counterclockwise")
+                    }
+                    .frame(minHeight: 44)
+                }
+                if let message = roundHistory.persistenceError {
+                    Text(message).font(.footnote).foregroundStyle(.secondary)
                 }
 
                 Button { gameID = UUID() } label: {
                     PrimaryButton(text: "Play again")
                 }
                 .buttonStyle(.plain)
+                ShareLink(
+                    item: "I scored \(triviaManager.score) out of \(triviaManager.length) in Trivia Round Builder."
+                ) {
+                    Label("Share results", systemImage: "square.and.arrow.up")
+                }
+                .frame(minHeight: 44)
+
                 Button("Edit round") { onEdit(nil) }.frame(minHeight: 44)
                 Button("Home", action: onHome).frame(minHeight: 44)
             }

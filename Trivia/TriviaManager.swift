@@ -14,25 +14,6 @@ import Foundation
 /// - Since: 2026-10-29
 @MainActor
 final class TriviaManager: ObservableObject {
-    struct AnswerRow: Identifiable {
-        enum State {
-            case available
-            case locked
-            case correct
-            case incorrect
-        }
-
-        let id: UUID
-        let text: String
-        let marker: String
-        let state: State
-    }
-
-    struct AnswerFeedback: Equatable {
-        let message: String
-        let isCorrect: Bool
-    }
-
     /// Captures the question and chosen answer before the next question replaces them.
     struct RoundAnswer: Equatable, Identifiable {
         let questionNumber: Int
@@ -57,59 +38,62 @@ final class TriviaManager: ObservableObject {
     @Published private(set) var length = 0
     @Published private(set) var roundAnswers: [RoundAnswer] = []
 
-    private let service: any TriviaLoading
+    private let service: (any TriviaLoading)?
+    private let roundHistory: (any RoundRecording)?
     let settings: TriviaSettings
-    private var questions: [TriviaData.Question] = []
+    private var questions: [TriviaQuestion] = []
 
     var answerSelected: Bool { selectedAnswerID != nil }
+    private let answerMapper = AnswerPresentationMapper()
+
     var answerRows: [AnswerRow] {
-        answerChoices.enumerated().map { index, answer in
-            let state: AnswerRow.State
-            if !answerSelected {
-                state = .available
-            } else if answer.isCorrect {
-                state = .correct
-            } else if answer.id == selectedAnswerID {
-                state = .incorrect
-            } else {
-                state = .locked
-            }
-            return AnswerRow(
-                id: answer.id,
-                text: answer.text,
-                marker: String(UnicodeScalar(65 + index) ?? "•"),
-                state: state
-            )
-        }
+        answerMapper.rows(from: answerChoices, selectedID: selectedAnswerID)
     }
 
     var answerFeedback: AnswerFeedback? {
-        guard
-            let selectedAnswerID,
-            let correctAnswer = answerChoices.first(where: \.isCorrect)
-        else {
-            return nil
-        }
-        if selectedAnswerID == correctAnswer.id {
-            return AnswerFeedback(message: String(localized: "Correct."), isCorrect: true)
-        }
-        return AnswerFeedback(
-            message: String(localized: "Incorrect. The correct answer is \(correctAnswer.text)."),
-            isCorrect: false
-        )
+        answerMapper.feedback(from: answerChoices, selectedID: selectedAnswerID)
+    }
+
+    /// The milestone reached by the current answer, visible only during feedback.
+    var streakMilestone: Int? {
+        guard answerSelected, !reachedEnd, !isLoading else { return nil }
+        let streak = roundAnswers.reversed().prefix(while: \.isCorrect).count
+        return streak == 3 || streak == 5 ? streak : nil
     }
 
     var hasQuestions: Bool { !questions.isEmpty }
     var missedAnswers: [RoundAnswer] { roundAnswers.filter { !$0.isCorrect } }
+
+    /// The complete playable questions missed in the finished round, in round order.
+    var missedQuestions: [TriviaQuestion] {
+        guard reachedEnd else { return [] }
+        return zip(questions, roundAnswers).compactMap { question, answer in
+            answer.isCorrect ? nil : question
+        }
+    }
+
     var progress: Double { length == 0 ? 0 : Double(index + 1) / Double(length) }
 
-    init(settings: TriviaSettings = TriviaSettings(), service: any TriviaLoading = TriviaService()) {
+    init(
+        settings: TriviaSettings = TriviaSettings(),
+        service: any TriviaLoading = TriviaService(),
+        roundHistory: (any RoundRecording)? = nil
+    ) {
         self.settings = settings
         self.service = service
+        self.roundHistory = roundHistory
+    }
+
+    /// Opens a local practice round from prior questions without fetching or recording a score.
+    init(practiceQuestions: [TriviaQuestion]) {
+        settings = TriviaSettings(questionCount: practiceQuestions.count)
+        service = nil
+        roundHistory = nil
+        resetRound(with: practiceQuestions)
     }
 
     func fetchTrivia() async {
-        guard !isLoading else { return }
+        guard let service, !isLoading else { return }
         isLoading = true
         loadFailure = nil
         defer { isLoading = false }
@@ -118,13 +102,7 @@ final class TriviaManager: ObservableObject {
             let loadedQuestions = try await service.fetchQuestions(settings: settings)
             try Task.checkCancellation()
             guard !loadedQuestions.isEmpty else { throw TriviaError.noQuestions }
-            questions = loadedQuestions
-            length = questions.count
-            index = 0
-            score = 0
-            roundAnswers = []
-            reachedEnd = false
-            setQuestion()
+            resetRound(with: loadedQuestions)
         } catch {
             // Leaving the game cancels its view task; returning can load again.
             guard
@@ -151,6 +129,7 @@ final class TriviaManager: ObservableObject {
             setQuestion()
         } else {
             reachedEnd = true
+            roundHistory?.record(settings: settings, score: score, questionCount: length)
         }
     }
 
@@ -183,6 +162,16 @@ final class TriviaManager: ObservableObject {
         }
     }
 
+    private func resetRound(with questions: [TriviaQuestion]) {
+        self.questions = questions
+        length = questions.count
+        index = 0
+        score = 0
+        roundAnswers = []
+        reachedEnd = false
+        if !questions.isEmpty { setQuestion() }
+    }
+
     private func setQuestion() {
         selectedAnswerID = nil
         let currentQuestion = questions[index]
@@ -212,7 +201,7 @@ struct TriviaLoadFailure {
             retryAt = nil
         }
         switch triviaError {
-        case .api(1), .api(2), .noQuestions, .invalidQuestionCount:
+        case .api(1), .api(2), .noQuestions, .invalidQuestionCount, .exhaustedSession:
             recovery = .changeSettings
         default:
             recovery = .retry

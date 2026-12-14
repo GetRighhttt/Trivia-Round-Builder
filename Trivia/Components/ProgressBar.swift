@@ -16,7 +16,7 @@ struct ProgressBar: View {
 
     var body: some View {
         ProgressView(value: progress)
-            .tint(TriviaTheme.highlight)
+            .tint(TriviaTheme.progress)
             .accessibilityLabel("Question progress")
     }
 }

@@ -18,7 +18,7 @@ struct ContentView: View {
         case passAndPlay
     }
 
-    private enum HelpSheet: String, Identifiable {
+    private enum HomeSheet: String, Identifiable {
         case walkthrough
         case about
 
@@ -27,12 +27,14 @@ struct ContentView: View {
 
     private let quickRound = TriviaSettings(questionCount: 10)
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(TriviaPreferences.answerHapticsKey) private var answerHaptics = false
     @StateObject private var categoryStore = CategoryStore()
+    @StateObject private var roundHistory = RoundHistoryStore()
     @State private var path: [Route] = []
     @State private var draft = TriviaSettings(questionCount: 10)
     @State private var countText = "10"
     @State private var builderMessage: String?
-    @State private var helpSheet: HelpSheet?
+    @State private var homeSheet: HomeSheet?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -42,8 +44,8 @@ struct ContentView: View {
                         .frame(minHeight: geometry.size.height)
                 }
             }
-            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
-            .navigationTitle("Trivia")
+            .background { TriviaPaper() }
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Route.self) { route in
                 switch route {
@@ -58,7 +60,7 @@ struct ContentView: View {
                         path.append(.round(settings))
                     }
                 case .round(let settings):
-                    TriviaView(settings: settings) { message in
+                    TriviaView(settings: settings, roundHistory: roundHistory) { message in
                         draft = settings
                         countText = String(settings.questionCount)
                         builderMessage = message
@@ -70,10 +72,10 @@ struct ContentView: View {
                     PassAndPlayView { path.removeAll() }
                 }
             }
-            .sheet(item: $helpSheet) { sheet in
+            .sheet(item: $homeSheet) { sheet in
                 switch sheet {
                 case .walkthrough:
-                    WalkthroughView { helpSheet = nil }
+                    WalkthroughView { homeSheet = nil }
                 case .about:
                     AboutTriviaView()
                 }
@@ -81,15 +83,19 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
-                        Button { helpSheet = .walkthrough } label: {
+                        Section("Settings") {
+                            Toggle("Haptic feedback", isOn: $answerHaptics)
+                        }
+                        Divider()
+                        Button { homeSheet = .walkthrough } label: {
                             Label("How to play", systemImage: "play.circle")
                         }
-                        Button { helpSheet = .about } label: {
+                        Button { homeSheet = .about } label: {
                             Label("About Trivia", systemImage: "info.circle")
                         }
                     } label: {
-                        Image(systemName: "questionmark.circle")
-                            .accessibilityLabel("Help")
+                        Image(systemName: "ellipsis.circle")
+                            .accessibilityLabel("Settings and help")
                     }
                 }
             }
@@ -99,74 +105,101 @@ struct ContentView: View {
 
     private var homeContent: some View {
         VStack(spacing: 18) {
+            Image("TriviaLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 410)
+                .accessibilityLabel("Trivia")
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 8)
+
             Button {
                 path.append(.round(quickRound))
             } label: {
-                quickPlayCard
+                modeCard(
+                    "Quick Play", detail: "\(quickRound.questionCount) questions · Medium · Mixed topics",
+                    icon: "bolt.fill", color: TriviaTheme.gold
+                )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(TriviaAnswerPressStyle())
             .accessibilityLabel("Quick Play, mixed topics")
             .accessibilityValue("\(quickRound.questionCount) questions, medium difficulty, mixed format")
 
-            NavigationLink(value: Route.builder) {
-                Label("Build a round", systemImage: "slider.horizontal.3")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
             NavigationLink(value: Route.passAndPlay) {
-                Label("Pass & Play", systemImage: "person.2.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 58)
-                    .background(TriviaTheme.surface, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(TriviaTheme.rule) }
+                modeCard("Pass & Play", detail: "2 players · One device", icon: "person.2.fill", color: TriviaTheme.mint)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(TriviaAnswerPressStyle())
+            .accessibilityLabel("Pass & Play")
+            .accessibilityHint("Take turns on one phone")
+
+            NavigationLink(value: Route.builder) {
+                modeCard("Build a round", detail: "Pick your topic and rules", icon: "slider.horizontal.3", color: TriviaTheme.coral)
+            }
+            .buttonStyle(TriviaAnswerPressStyle())
+            .accessibilityLabel("Build a round")
+
+            if !roundHistory.recentRounds.isEmpty {
+                recentRounds
+            }
+            if let message = roundHistory.persistenceError {
+                Text(message).font(.footnote).foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: 520)
         .padding(24)
         .frame(maxWidth: .infinity)
     }
 
-    private var quickPlayCard: some View {
-        let card = RoundedRectangle(cornerRadius: 16)
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-            : AnyLayout(HStackLayout(spacing: 16))
+    private var recentRounds: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Recent rounds")
+                .font(.triviaDisplay(23))
+                .tracking(0.6)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(roundHistory.recentRounds.prefix(3)) { round in
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(round.topic).font(.subheadline.weight(.semibold))
+                        Text(round.completedAt, format: .dateTime.month(.abbreviated).day())
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Text("\(round.score) / \(round.questionCount)")
+                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                }
+            }
+        }
+        .triviaCard()
+    }
 
-        return layout {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Quick Play")
-                    .font(.subheadline.monospaced().weight(.semibold))
-                    .foregroundStyle(TriviaTheme.homeAccent)
-                Text("Mixed topics")
-                    .triviaTitle()
-                Text("\(quickRound.questionCount) questions · Medium · Mixed format")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+    private func modeCard(_ title: String, detail: String, icon: String, color: Color) -> some View {
+        HStack(spacing: 14) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: icon)
+                    .font(.system(size: 23, weight: .black))
+                    .frame(width: 48, height: 48)
+                    .background(Color.white.opacity(0.80), in: Circle())
+                    .overlay { Circle().strokeBorder(TriviaTheme.ink, lineWidth: 2) }
+                    .rotationEffect(.degrees(-8))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.triviaDisplay(30, relativeTo: .title2))
+                    .tracking(0.8)
+                Text(detail)
+                    .font(.system(.footnote, design: .rounded, weight: .semibold))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            Image(systemName: "play.fill")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(TriviaTheme.homeAccent)
-                .frame(width: 48, height: 48)
-                .background(TriviaTheme.homeAccent.opacity(0.12), in: Circle())
+            Image(systemName: "chevron.right")
+                .font(.headline.weight(.black))
                 .accessibilityHidden(true)
         }
+        .foregroundStyle(TriviaTheme.ink)
         .multilineTextAlignment(.leading)
-        .padding(24)
-        .frame(maxWidth: .infinity, minHeight: 160, alignment: .leading)
-        .background {
-            card.fill(Color.primary.opacity(0.08)).offset(x: 3, y: 3)
-            card.fill(Color(uiColor: .secondarySystemGroupedBackground))
-        }
-        .overlay { card.strokeBorder(.primary.opacity(0.16)) }
-        .contentShape(card)
+        .padding(16)
+        .triviaPanel(color, stroke: TriviaTheme.outline, depth: 5)
     }
 }
 
@@ -240,7 +273,7 @@ private struct RoundBuilderView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(TriviaTheme.background.ignoresSafeArea())
+        .background { TriviaPaper() }
         .navigationTitle("Build a round")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { if !isEditingCount { startFooter } }
@@ -259,7 +292,7 @@ private struct RoundBuilderView: View {
     private var lengthControls: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Round length")
-                .font(.headline)
+                .font(.triviaDisplay(24))
                 .accessibilityAddTraits(.isHeader)
 
             let layout = dynamicTypeSize.isAccessibilitySize
@@ -273,7 +306,7 @@ private struct RoundBuilderView: View {
                         isEditingCount = false
                     } label: {
                         Text("\(preset)")
-                            .font(.subheadline.monospacedDigit().weight(.semibold))
+                            .font(.triviaDisplay(22))
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .foregroundStyle(count == preset ? .white : .primary)
                             .background(
@@ -330,7 +363,7 @@ private struct RoundBuilderView: View {
     private func settingRow(_ title: String, value: String, symbol: String) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.subheadline).foregroundStyle(.secondary)
+                Text(title).font(.triviaDisplay(21)).foregroundStyle(TriviaTheme.highlight)
                 Text(value).font(.headline)
             }
             Spacer(minLength: 0)

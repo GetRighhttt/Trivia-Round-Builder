@@ -20,8 +20,8 @@ let package = Package(
         .target(
             name: "TriviaCore",
             path: "Trivia",
-            exclude: ["Assets.xcassets", "Preview Content", "Components", "Views", "Info.plist", "PrivacyInfo.xcprivacy", "TriviaApp.swift", "Text+TriviaStyle.swift"],
-            sources: ["Models", "Services", "TriviaManager.swift", "PassAndPlayManager.swift", "CategoryStore.swift"]
+            exclude: ["Assets.xcassets", "Fonts", "Preview Content", "Components", "Views", "Info.plist", "PrivacyInfo.xcprivacy", "TriviaApp.swift", "Text+TriviaStyle.swift"],
+            sources: ["Models", "Services", "Presentation", "TriviaManager.swift", "PassAndPlayManager.swift", "CategoryStore.swift", "RoundHistoryStore.swift"]
         ),
         .testTarget(name: "TriviaCoreTests", dependencies: ["TriviaCore"], path: "Tests/TriviaCoreTests")
     ]

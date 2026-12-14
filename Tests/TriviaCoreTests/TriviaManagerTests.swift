@@ -14,6 +14,22 @@ import XCTest
 /// - Since: 2026-10-29
 final class TriviaManagerTests: XCTestCase {
     @MainActor
+    func testCompletedRoundRecordsOnceAndAbandonedRoundDoesNot() async throws {
+        let history = StubRoundHistory()
+        let manager = TriviaManager(
+            service: StubTriviaService([.success([question()])]),
+            roundHistory: history
+        )
+        await manager.fetchTrivia()
+        XCTAssertTrue(history.scores.isEmpty)
+        let answer = try XCTUnwrap(manager.answerChoices.first(where: \.isCorrect))
+        manager.chooseAnswer(id: answer.id)
+        manager.navigateToNextQuestion()
+        manager.navigateToNextQuestion()
+        XCTAssertEqual(history.scores, [1])
+    }
+
+    @MainActor
     func testOnlyCurrentAnswerCanScoreOnce() async throws {
         let manager = TriviaManager(service: StubTriviaService([.success([question(), question()])]))
         XCTAssertEqual(manager.progress, 0)
@@ -54,6 +70,62 @@ final class TriviaManagerTests: XCTestCase {
         manager.chooseAnswer(id: try XCTUnwrap(manager.answerChoices.first(where: \.isCorrect)).id)
         XCTAssertEqual(manager.score, 1)
         XCTAssertEqual(manager.roundAnswers.count, 2)
+    }
+
+    @MainActor
+    func testStreakMilestonesAppearOnlyOnTheWinningAnswerAndResetOnMiss() async throws {
+        let deck = (0..<9).map { _ in question() }
+        let manager = TriviaManager(service: StubTriviaService([.success(deck), .success(deck)]))
+        await manager.fetchTrivia()
+
+        let expectedMilestones: [Int?] = [nil, nil, 3, nil, nil, nil, 3, nil, 5]
+        for (index, milestone) in expectedMilestones.enumerated() {
+            XCTAssertNil(manager.streakMilestone)
+            let answer = try XCTUnwrap(manager.answerChoices.first { $0.isCorrect == (index != 3) })
+            manager.chooseAnswer(id: answer.id)
+            XCTAssertEqual(manager.streakMilestone, milestone)
+            manager.navigateToNextQuestion()
+        }
+        XCTAssertTrue(manager.reachedEnd)
+        XCTAssertNil(manager.streakMilestone)
+        XCTAssertEqual(manager.score, 8)
+
+        await manager.fetchTrivia()
+        manager.chooseAnswer(id: try XCTUnwrap(manager.answerChoices.first(where: \.isCorrect)).id)
+        XCTAssertNil(manager.streakMilestone)
+        XCTAssertEqual(manager.score, 1)
+    }
+
+    @MainActor
+    func testMissedQuestionsOpenAnOfflinePracticeRoundInOriginalOrder() async throws {
+        let deck = ["First miss", "Correct", "Second miss"].map {
+            TriviaQuestion(question: $0, correctAnswer: "Right", incorrectAnswers: ["Wrong"])
+        }
+        let history = StubRoundHistory()
+        let service = StubTriviaService([.success(deck)])
+        let manager = TriviaManager(service: service, roundHistory: history)
+        await manager.fetchTrivia()
+        for index in deck.indices {
+            let answer = try XCTUnwrap(manager.answerChoices.first { $0.isCorrect == (index == 1) })
+            manager.chooseAnswer(id: answer.id)
+            XCTAssertTrue(manager.missedQuestions.isEmpty)
+            manager.navigateToNextQuestion()
+        }
+
+        XCTAssertEqual(manager.missedQuestions.map(\.question), ["First miss", "Second miss"])
+        let practice = TriviaManager(practiceQuestions: manager.missedQuestions)
+        await practice.fetchTrivia()
+        for prompt in ["First miss", "Second miss"] {
+            XCTAssertEqual(practice.question, prompt)
+            practice.chooseAnswer(id: try XCTUnwrap(practice.answerChoices.first(where: \.isCorrect)).id)
+            practice.navigateToNextQuestion()
+        }
+
+        XCTAssertTrue(practice.reachedEnd)
+        XCTAssertEqual(practice.score, 2)
+        XCTAssertTrue(practice.missedQuestions.isEmpty)
+        XCTAssertEqual(history.scores, [1])
+        XCTAssertEqual(service.requestedSettings.count, 1)
     }
 
     @MainActor
@@ -137,20 +209,29 @@ final class TriviaManagerTests: XCTestCase {
         XCTAssertEqual(manager.settings, settings)
     }
 
-    private func question() -> TriviaData.Question {
-        TriviaData.Question(question: "Who is the cat?", correctAnswer: "Tom", incorrectAnswers: ["Jerry"])
+    private func question() -> TriviaQuestion {
+        TriviaQuestion(question: "Who is the cat?", correctAnswer: "Tom", incorrectAnswers: ["Jerry"])
+    }
+}
+
+@MainActor
+private final class StubRoundHistory: RoundRecording {
+    private(set) var scores: [Int] = []
+
+    func record(settings: TriviaSettings, score: Int, questionCount: Int) {
+        scores.append(score)
     }
 }
 
 private final class StubTriviaService: TriviaLoading {
-    private var responses: [Result<[TriviaData.Question], Error>]
+    private var responses: [Result<[TriviaQuestion], Error>]
     private(set) var requestedSettings: [TriviaSettings] = []
 
-    init(_ responses: [Result<[TriviaData.Question], Error>]) {
+    init(_ responses: [Result<[TriviaQuestion], Error>]) {
         self.responses = responses
     }
 
-    func fetchQuestions(settings: TriviaSettings) async throws -> [TriviaData.Question] {
+    func fetchQuestions(settings: TriviaSettings) async throws -> [TriviaQuestion] {
         requestedSettings.append(settings)
         return try responses.removeFirst().get()
     }

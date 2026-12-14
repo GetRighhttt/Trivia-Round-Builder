@@ -22,7 +22,7 @@ struct QuestionView: View {
                 questionStatus
                 ProgressBar(progress: triviaManager.progress)
                 questionCard
-                VStack(spacing: 8) {
+                VStack(spacing: 12) {
                     ForEach(triviaManager.answerRows) { answer in
                         AnswerView(answer: answer) { triviaManager.chooseAnswer(id: answer.id) }
                     }
@@ -31,6 +31,9 @@ struct QuestionView: View {
                     Label(feedback.message, systemImage: feedback.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                         .font(.subheadline.weight(.semibold))
                         .multilineTextAlignment(.leading)
+                }
+                if let milestone = triviaManager.streakMilestone {
+                    TriviaStreakBadge(count: milestone)
                 }
             }
             .frame(maxWidth: 520)
@@ -44,9 +47,14 @@ struct QuestionView: View {
             guard !Task.isCancelled else { return }
             promptIsFocused = true
         }
-        .onChange(of: triviaManager.answerFeedback) { feedback in
+        .onChange(of: triviaManager.answerFeedback) { _, feedback in
             if let feedback {
-                UIAccessibility.post(notification: .announcement, argument: feedback.message)
+                let message = if let milestone = triviaManager.streakMilestone {
+                    "\(feedback.message) \(milestone) correct in a row!"
+                } else {
+                    feedback.message
+                }
+                UIAccessibility.post(notification: .announcement, argument: message)
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -74,23 +82,17 @@ struct QuestionView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text("\(triviaManager.score) correct")
         }
-        .font(.subheadline.monospacedDigit().weight(.semibold))
-        .foregroundStyle(.secondary)
+        .font(.triviaDisplay(21, relativeTo: .subheadline))
+        .tracking(0.6)
+        .foregroundStyle(TriviaTheme.titleInk)
     }
 
     private var questionCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let topic = triviaManager.questionTopic {
-                Text(topic)
-                    .font(.subheadline.monospaced().weight(.semibold))
-            }
+        TriviaQuestionCard(topic: triviaManager.questionTopic, isCorrect: triviaManager.answerFeedback?.isCorrect == true) {
             Text(triviaManager.question)
                 .triviaQuestion()
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($promptIsFocused)
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(TriviaTheme.topicPaper, in: RoundedRectangle(cornerRadius: 12))
     }
 }
